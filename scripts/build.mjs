@@ -1,4 +1,4 @@
-// x-algo-watch: reads X's open-source ranking code and writes docs/data.json.
+// algo-watch: reads the ranking code X publishes and writes docs/data.json.
 // No dependencies. Node 18 or newer.
 //
 //   node scripts/build.mjs
@@ -21,7 +21,7 @@ const outFile = path.join(root, 'docs', 'data.json');
 const token = process.env.GITHUB_TOKEN || process.env.GH_TOKEN || '';
 
 async function api(url) {
-  const headers = { 'User-Agent': 'x-algo-watch', Accept: 'application/vnd.github+json' };
+  const headers = { 'User-Agent': 'algo-watch', Accept: 'application/vnd.github+json' };
   if (token) headers.Authorization = `Bearer ${token}`;
   const res = await fetch(url, { headers });
   if (!res.ok) throw new Error(`GitHub API ${res.status} for ${url}`);
@@ -33,7 +33,7 @@ async function raw(sha, file) {
   const cached = path.join(cacheDir, `${sha}-${file.replace(/[\\/]/g, '__')}`);
   if (existsSync(cached)) return readFile(cached, 'utf8');
   const res = await fetch(`https://raw.githubusercontent.com/${UPSTREAM}/${sha}/${file}`, {
-    headers: { 'User-Agent': 'x-algo-watch' },
+    headers: { 'User-Agent': 'algo-watch' },
   });
   if (res.status === 404) return null;
   if (!res.ok) throw new Error(`raw ${res.status} for ${file} at ${sha}`);

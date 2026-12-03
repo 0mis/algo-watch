@@ -3,17 +3,17 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>X Algo Watch: what X's ranking code says today</title>
+<title>Algo Watch: an unofficial tracker of the ranking code X publishes</title>
 <meta name="description" content="Every weight and switch in X's open-source ranking code, what changed in each release, and what each label does. Read straight from X's public repository and updated automatically.">
-<meta property="og:title" content="X Algo Watch">
-<meta property="og:description" content="What X's own ranking code says today, and what changed. Free and open source.">
+<meta property="og:title" content="Algo Watch (unofficial)">
+<meta property="og:description" content="An unofficial tracker of the ranking code X publishes: what it says today and what changed. Free and open source.">
 <meta property="og:type" content="website">
-<meta property="og:url" content="https://0mis.github.io/x-algo-watch/">
-<meta property="og:image" content="https://0mis.github.io/x-algo-watch/card.png">
+<meta property="og:url" content="https://0mis.github.io/algo-watch/">
+<meta property="og:image" content="https://0mis.github.io/algo-watch/card.png">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="X Algo Watch">
-<meta name="twitter:description" content="What X's own ranking code says today, and what changed. Free and open source.">
-<meta name="twitter:image" content="https://0mis.github.io/x-algo-watch/card.png">
+<meta name="twitter:title" content="Algo Watch (unofficial)">
+<meta name="twitter:description" content="An unofficial tracker of the ranking code X publishes: what it says today and what changed. Free and open source.">
+<meta name="twitter:image" content="https://0mis.github.io/algo-watch/card.png">
 <style>
   :root {
     --bg: #0c0d10; --panel: #15161b; --panel2: #1c1e25; --line: #2b2d36; --text: #f2f2f4; --dim: #a3a5b0;
@@ -37,6 +37,7 @@
   header h1 { font-size: clamp(34px, 7vw, 60px); line-height: 1.02; margin: 0; letter-spacing: -1.5px; font-weight: 900; }
   header h1 span { color: var(--up); }
   header p.lead { font-size: clamp(17px, 2.6vw, 21px); color: var(--dim); margin: 10px 0 0; max-width: 46em; }
+  .unofficial { display: inline-block; margin: 12px 0 0; padding: 4px 10px; border: 1px solid var(--line); border-radius: 8px; font-size: 13.5px; color: var(--dim); }
   .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
   .chip { background: var(--chip); border: 1px solid var(--line); border-radius: 999px; padding: 5px 12px; font-size: 14px; color: var(--dim); }
   .chip b { color: var(--text); font-weight: 700; }
@@ -105,11 +106,12 @@
 <body>
 <div class="wrap">
   <header>
-    <h1>X Algo <span>Watch</span></h1>
-    <p class="lead">What X's own ranking code says today, and what changed. Read straight from the code X publishes, checked every 6 hours. Free and open source.</p>
+    <h1>Algo <span>Watch</span></h1>
+    <p class="lead">An unofficial tracker of the ranking code X publishes: what it says today, and what changed. Checked every 6 hours. Free and open source.</p>
+    <p class="unofficial">Unofficial. Not made by, endorsed by or connected to X Corp. or xAI.</p>
     <div class="chips" id="chips"></div>
     <nav>
-      <a href="#points">Points table</a><a href="#changes">What changed</a><a href="#settings">Every setting</a><a href="#labels">Labels</a><a href="#read">How to read this</a><a href="https://github.com/0mis/x-algo-watch">GitHub</a>
+      <a href="#points">Points table</a><a href="#changes">What changed</a><a href="#settings">Every setting</a><a href="#labels">Labels</a><a href="#read">How to read this</a><a href="https://github.com/0mis/algo-watch">GitHub</a>
     </nav>
   </header>
 
@@ -158,14 +160,14 @@
         <li><b>These are the values in X's public code.</b> The file says it is mirrored from X's configuration and shows the time of its last sync. X can still run experiments that give some people different values.</li>
         <li><b>Not everything is in this file.</b> Some switches live elsewhere in X's systems and are not public. A feature can be written and switched off.</li>
         <li><b>Nothing here is a trick.</b> It is what the code says, with links to the exact release so you can check every line.</li>
-        <li>This project is not connected to X Corp. or xAI.</li>
+        <li>This is an independent project. It is not made by, endorsed by or connected to X Corp. or xAI, and it does not use X's service or its API: it only reads the code X has published under an open-source license.</li>
       </ul>
     </div>
   </section>
 
   <footer>
     <p id="foot"></p>
-    <p>Source code and method: <a href="https://github.com/0mis/x-algo-watch">github.com/0mis/x-algo-watch</a>. Data comes from <a href="https://github.com/xai-org/x-algorithm">xai-org/x-algorithm</a> (Apache License 2.0). Found a wrong name or explanation? Open an issue or a pull request.</p>
+    <p>Source code and method: <a href="https://github.com/0mis/algo-watch">github.com/0mis/algo-watch</a>. Data comes from <a href="https://github.com/xai-org/x-algorithm">xai-org/x-algorithm</a> (Apache License 2.0). Found a wrong name or explanation? Open an issue or a pull request.</p>
   </footer>
 </div>
 

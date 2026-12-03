@@ -1,11 +1,21 @@
-X Algo Watch
+Algo Watch
 Copyright (c) 2026 0mis
 
-The file docs/data.json is generated from the public repository
-https://github.com/xai-org/x-algorithm, published by X Corp. under the
-Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
-It contains setting names, setting values and label descriptions taken from
-that repository, reorganized and compared across releases. No other part of
-that repository is included here.
+This project is independent. It is not made by, endorsed by or connected to
+X Corp. or xAI.
 
-This project is not affiliated with, endorsed by, or connected to X Corp. or xAI.
+The file docs/data.json is generated from the public repository
+https://github.com/xai-org/x-algorithm, which is published under the
+Apache License, Version 2.0. A copy of that license is included in
+LICENSES/Apache-2.0.txt.
+
+What is taken from that repository: the names and values of the settings in
+home-mixer/params/param.rs at each release, and the label names with their
+descriptions from under-the-hood/strato/lib/underTheHoodLabels.strato.
+
+How it is changed: the values are extracted from the source files, compared
+from one release to the next, and stored as JSON together with plain-language
+names written for this project. No other part of that repository is included.
+
+"X" is a trademark of its owner. It is used here only to identify the
+publisher of that repository.

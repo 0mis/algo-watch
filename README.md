@@ -1,8 +1,10 @@
-# X Algo Watch
+# Algo Watch
 
-**What X's own ranking code says today, and what changed.**
+**An unofficial tracker of the ranking code X publishes: what it says today, and what changed.**
 
-Live page: **https://0mis.github.io/x-algo-watch/**
+This is an independent project. It is not made by, endorsed by or connected to X Corp. or xAI.
+
+Live page: **https://0mis.github.io/algo-watch/**
 
 ![The points table on the live page](docs/preview.png)
 
@@ -17,7 +19,7 @@ It checks X's repository every 6 hours and updates itself.
 - **Every setting.** All the settings in the file, searchable, with the switches that are on or off and the date each one last moved.
 - **Labels, in X's own words.** The labels X can attach to a post or an account, and how X's code describes what each one does.
 
-No account, no tracking, no cookies. It is a static page.
+No account, no tracking, no cookies. It is a static page. It never touches X's website or API: it only reads the public repository.
 
 ## How it works
 
@@ -54,4 +56,4 @@ Most settings appear under the name X uses in the code. The ones people ask abou
 
 The code in this repository is under the MIT License (see `LICENSE`).
 
-All data comes from [xai-org/x-algorithm](https://github.com/xai-org/x-algorithm), which X Corp. publishes under the Apache License 2.0 (see `NOTICE`). This project is not connected to X Corp. or xAI.
+All data comes from [xai-org/x-algorithm](https://github.com/xai-org/x-algorithm), which is published under the Apache License 2.0. A copy of that license is in `LICENSES/Apache-2.0.txt`, and `NOTICE` says what was taken and how it was changed. "X" is a trademark of its owner and is used here only to say whose published code this page reads.

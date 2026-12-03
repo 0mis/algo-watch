@@ -1,0 +1,285 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>X Algo Watch: what X's ranking code says today</title>
+<meta name="description" content="Every weight and switch in X's open-source ranking code, what changed in each release, and what each label does. Read straight from X's public repository and updated automatically.">
+<meta property="og:title" content="X Algo Watch">
+<meta property="og:description" content="What X's own ranking code says today, and what changed. Free and open source.">
+<style>
+  :root {
+    --bg: #0c0d10; --panel: #15161b; --panel2: #1c1e25; --line: #2b2d36; --text: #f2f2f4; --dim: #a3a5b0;
+    --up: #5fe08a; --down: #ff7b6b; --warn: #ffd95f; --link: #7cc0ff; --chip: #23252d;
+  }
+  @media (prefers-color-scheme: light) {
+    :root:not([data-theme="dark"]) {
+      --bg: #f6f6f8; --panel: #ffffff; --panel2: #f0f1f4; --line: #dcdde3; --text: #14151a; --dim: #5d5f6b;
+      --up: #0f8a3d; --down: #c8321f; --warn: #946200; --link: #0b63c4; --chip: #ecedf1;
+    }
+  }
+  :root[data-theme="light"] {
+    --bg: #f6f6f8; --panel: #ffffff; --panel2: #f0f1f4; --line: #dcdde3; --text: #14151a; --dim: #5d5f6b;
+    --up: #0f8a3d; --down: #c8321f; --warn: #946200; --link: #0b63c4; --chip: #ecedf1;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; }
+  a { color: var(--link); }
+  .wrap { max-width: 1040px; margin: 0 auto; padding: 28px 16px 60px; }
+  header h1 { font-size: clamp(34px, 7vw, 60px); line-height: 1.02; margin: 0; letter-spacing: -1.5px; font-weight: 900; }
+  header h1 span { color: var(--up); }
+  header p.lead { font-size: clamp(17px, 2.6vw, 21px); color: var(--dim); margin: 10px 0 0; max-width: 46em; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+  .chip { background: var(--chip); border: 1px solid var(--line); border-radius: 999px; padding: 5px 12px; font-size: 14px; color: var(--dim); }
+  .chip b { color: var(--text); font-weight: 700; }
+  nav { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-top: 18px; font-size: 15px; font-weight: 600; }
+  section { margin-top: 38px; }
+  h2 { font-size: clamp(23px, 4vw, 30px); margin: 0 0 4px; letter-spacing: -0.5px; }
+  .sub { color: var(--dim); margin: 0 0 14px; max-width: 50em; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
+  .scroll { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 15px; }
+  th { text-align: left; font-size: 12px; text-transform: uppercase; letter-spacing: 0.8px; color: var(--dim); padding: 10px 14px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+  td { padding: 10px 14px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+  tr:last-child td { border-bottom: 0; }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .name { font-weight: 700; }
+  .help { color: var(--dim); font-size: 13.5px; }
+  .pos { color: var(--up); font-weight: 800; }
+  .neg { color: var(--down); font-weight: 800; }
+  .zero { color: var(--dim); font-weight: 700; }
+  .was { color: var(--dim); font-size: 13.5px; white-space: nowrap; }
+  code, .key { font-family: ui-monospace, SFMono-Regular, Consolas, "Liberation Mono", monospace; font-size: 12.5px; color: var(--dim); word-break: break-all; }
+  .val { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 13.5px; word-break: break-all; }
+  .spark { display: block; }
+  .rel { padding: 14px 16px; border-bottom: 1px solid var(--line); }
+  .rel:last-child { border-bottom: 0; }
+  .rel h3 { margin: 0 0 8px; font-size: 17px; display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: baseline; }
+  .rel h3 small { font-weight: 500; color: var(--dim); font-size: 13.5px; }
+  .chg { display: grid; grid-template-columns: 78px 1fr; gap: 4px 10px; padding: 5px 0; font-size: 15px; align-items: start; }
+  .tag { font-size: 11.5px; font-weight: 800; letter-spacing: 0.6px; text-transform: uppercase; border-radius: 6px; padding: 2px 7px; text-align: center; align-self: start; margin-top: 2px; }
+  .tag.changed { background: color-mix(in srgb, var(--warn) 22%, transparent); color: var(--warn); }
+  .tag.added { background: color-mix(in srgb, var(--up) 20%, transparent); color: var(--up); }
+  .tag.removed { background: color-mix(in srgb, var(--down) 20%, transparent); color: var(--down); }
+  .tag.new { background: color-mix(in srgb, var(--up) 20%, transparent); color: var(--up); margin-left: 8px; display: inline-block; }
+  .arrow { color: var(--dim); padding: 0 4px; }
+  .toolbar { display: flex; flex-wrap: wrap; gap: 8px; padding: 12px 14px; border-bottom: 1px solid var(--line); background: var(--panel2); }
+  input[type=search] { flex: 1 1 220px; min-width: 0; background: var(--panel); color: var(--text); border: 1px solid var(--line); border-radius: 10px; padding: 9px 12px; font: inherit; }
+  button { font: inherit; font-size: 14px; font-weight: 700; color: var(--text); background: var(--chip); border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; cursor: pointer; }
+  button[aria-pressed="true"] { background: var(--text); color: var(--bg); border-color: var(--text); }
+  .more { padding: 12px 14px; text-align: center; }
+  .note { background: var(--panel2); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; }
+  .note li { margin: 6px 0; }
+  .label { padding: 14px 16px; border-bottom: 1px solid var(--line); }
+  .label:last-child { border-bottom: 0; }
+  .label h3 { margin: 0 0 4px; font-size: 15px; font-family: ui-monospace, SFMono-Regular, Consolas, monospace; }
+  .label p { margin: 3px 0; }
+  .label .eff { color: var(--warn); }
+  footer { margin-top: 44px; color: var(--dim); font-size: 14px; }
+  .empty { padding: 18px; color: var(--dim); }
+  @media (max-width: 640px) {
+    .hide-s { display: none; }
+    td, th { padding: 9px 10px; }
+    table { font-size: 14.5px; }
+    .was { white-space: normal; }
+    td.num { white-space: normal; min-width: 92px; }
+    .chg { grid-template-columns: 1fr; }
+    .tag { justify-self: start; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>X Algo <span>Watch</span></h1>
+    <p class="lead">What X's own ranking code says today, and what changed. Read straight from the code X publishes, checked every 6 hours. Free and open source.</p>
+    <div class="chips" id="chips"></div>
+    <nav>
+      <a href="#points">Points table</a><a href="#changes">What changed</a><a href="#settings">Every setting</a><a href="#labels">Labels</a><a href="#read">How to read this</a><a href="https://github.com/0mis/x-algo-watch">GitHub</a>
+    </nav>
+  </header>
+
+  <section id="points">
+    <h2>What each action is worth</h2>
+    <p class="sub">For every post it might show you, X guesses how likely you are to like it, reply, share it, mute the author and so on. Each guess is multiplied by a weight, and the results are added up. These are the weights.</p>
+    <div class="card scroll"><table id="pointsTable"></table></div>
+  </section>
+
+  <section id="changes">
+    <h2>What changed</h2>
+    <p class="sub">Every release of X's code that touched a setting, newest first. "Changed" means the value moved. "Added" means the setting is new in the code.</p>
+    <div class="card" id="releases"></div>
+  </section>
+
+  <section id="settings">
+    <h2>Every setting</h2>
+    <p class="sub">All the settings in the file X mirrors from its live configuration. Search by plain name or by the name in the code.</p>
+    <div class="card">
+      <div class="toolbar">
+        <input type="search" id="q" placeholder="Search: reply, video, cold_start ..." aria-label="Search settings">
+        <button data-f="all" aria-pressed="true">All</button>
+        <button data-f="recent" aria-pressed="false">Changed in 30 days</button>
+        <button data-f="switch" aria-pressed="false">Switches</button>
+        <button data-f="named" aria-pressed="false">Explained</button>
+      </div>
+      <div class="scroll"><table id="settingsTable"></table></div>
+      <div class="more"><button id="moreSettings" hidden>Show more</button></div>
+    </div>
+  </section>
+
+  <section id="labels">
+    <h2>Labels, in X's own words</h2>
+    <p class="sub">X can attach labels to a post or an account. This is how X's own code describes each one and what it does. You can see the labels on your own posts in X's label report.</p>
+    <div class="card" id="labelList"></div>
+  </section>
+
+  <section id="read">
+    <h2>How to read this</h2>
+    <div class="note">
+      <ul>
+        <li><b>A weight is not a count.</b> X multiplies each weight by its own guess of how likely one viewer is to take that action. A post is not handed 5 points per reply.</li>
+        <li><b>"In likes"</b> divides each weight by the weight of a like, so you can compare them.</li>
+        <li><b>These are the values in X's public code.</b> The file says it is mirrored from X's configuration and shows the time of its last sync. X can still run experiments that give some people different values.</li>
+        <li><b>Not everything is in this file.</b> Some switches live elsewhere in X's systems and are not public. A feature can be written and switched off.</li>
+        <li><b>Nothing here is a trick.</b> It is what the code says, with links to the exact release so you can check every line.</li>
+        <li>This project is not connected to X Corp. or xAI.</li>
+      </ul>
+    </div>
+  </section>
+
+  <footer>
+    <p id="foot"></p>
+    <p>Source code and method: <a href="https://github.com/0mis/x-algo-watch">github.com/0mis/x-algo-watch</a>. Data comes from <a href="https://github.com/xai-org/x-algorithm">xai-org/x-algorithm</a> (Apache License 2.0). Found a wrong name or explanation? Open an issue or a pull request.</p>
+  </footer>
+</div>
+
+<script>
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const day = (iso) => new Date(iso).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric', timeZone: 'UTC' });
+const shortKey = (k) => k.replace(/^rust_home_mixer_/, '');
+const clip = (v, n = 70) => { v = String(v); return v.length > n ? v.slice(0, n) + ' ...' : v; };
+// A weight is shown exactly as the code has it. "In likes" is rounded for reading.
+const likesText = (n) => {
+  const a = Math.abs(n);
+  const s = a >= 100 ? a.toFixed(0) : a >= 1 ? a.toFixed(1).replace(/\.0$/, '') : a.toFixed(2);
+  return (n < 0 ? '−' : '') + s + (s === '1' ? ' like' : ' likes');
+};
+
+function spark(points) {
+  if (!points || points.length < 2) return '';
+  const pts = points.filter((p) => p[1] !== null);
+  if (pts.length < 2) return '';
+  const t0 = Date.parse(pts[0][0]), t1 = Date.now();
+  const vals = pts.map((p) => p[1]);
+  const lo = Math.min(...vals), hi = Math.max(...vals);
+  const W = 110, H = 30, pad = 3;
+  const x = (d) => pad + ((Date.parse(d) - t0) / Math.max(1, t1 - t0)) * (W - 2 * pad);
+  const y = (v) => (hi === lo ? H / 2 : H - pad - ((v - lo) / (hi - lo)) * (H - 2 * pad));
+  let d = '';
+  pts.forEach((p, i) => { d += i === 0 ? `M${x(p[0]).toFixed(1)},${y(p[1]).toFixed(1)}` : `H${x(p[0]).toFixed(1)}V${y(p[1]).toFixed(1)}`; });
+  d += `H${W - pad}`;
+  const last = pts[pts.length - 1][1], first = pts[0][1];
+  const color = last === first ? 'var(--dim)' : last > first ? 'var(--up)' : 'var(--down)';
+  return `<svg class="spark" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="history"><path d="${d}" fill="none" stroke="${color}" stroke-width="2" stroke-linejoin="round"/></svg>`;
+}
+
+function render(data) {
+  const like = data.likeWeight;
+  document.getElementById('chips').innerHTML = [
+    `Latest release <b>${day(data.head.date)}</b>`,
+    data.head.sync ? `X's config synced <b>${day(data.head.sync)}</b>` : '',
+    `<b>${data.head.total}</b> settings tracked`,
+    `<b>${data.releases.length + 1}</b> releases since ${day(data.firstRelease)}`,
+  ].filter(Boolean).map((c) => `<span class="chip">${c}</span>`).join('');
+
+  // Points table
+  const actions = data.current.filter((r) => r.group === 'action' && r.number !== undefined).sort((a, b) => b.number - a.number);
+  const row = (r) => {
+    const cls = r.number > 0 ? 'pos' : r.number < 0 ? 'neg' : 'zero';
+    const inLikes = like ? r.number / like : null;
+    const was = r.was !== undefined && r.was !== null ? `<div class="was">was ${esc(r.was)} until ${day(r.since)}</div>` : '';
+    return `<tr><td><div class="name">${esc(r.label)}</div><div class="help">${esc(r.help || '')}</div></td>
+      <td class="num"><span class="${cls}">${r.number > 0 ? '+' : ''}${esc(String(r.number))}</span>${was}</td>
+      <td class="num hide-s">${inLikes === null || r.number === 0 ? '' : esc(likesText(inLikes))}</td>
+      <td class="hide-s">${spark(data.history[r.key])}</td></tr>`;
+  };
+  document.getElementById('pointsTable').innerHTML =
+    `<thead><tr><th>When X predicts a viewer will ...</th><th class="num">Weight</th><th class="num hide-s">In likes</th><th class="hide-s">Since ${day(data.firstRelease)}</th></tr></thead><tbody>${actions.map(row).join('')}</tbody>`;
+
+  // Releases
+  const withChanges = data.releases.filter((r) => r.changes.length);
+  const relHtml = (r) => {
+    const items = r.changes.map((c) => {
+      const title = c.label ? `<span class="name">${esc(c.label)}</span> <span class="key">${esc(shortKey(c.key))}</span>` : `<span class="key" style="font-size:14px;color:var(--text)">${esc(shortKey(c.key))}</span>`;
+      const move = c.kind === 'changed' ? `<span class="val" title="${esc(c.from)}">${esc(clip(c.from, 60))}</span><span class="arrow">&rarr;</span><span class="val" title="${esc(c.to)}"><b>${esc(clip(c.to, 60))}</b></span>`
+        : c.kind === 'added' ? `<span class="val" title="${esc(c.to)}">${esc(clip(c.to, 80))}</span>`
+        : `<span class="val" title="${esc(c.from)}">was ${esc(clip(c.from, 80))}</span>`;
+      return `<div class="chg"><span class="tag ${c.kind}">${c.kind}</span><div>${title}<div>${move}</div></div></div>`;
+    }).join('');
+    return `<div class="rel"><h3>${day(r.date)} <small>${r.changes.length} ${r.changes.length === 1 ? 'setting' : 'settings'} &middot; <a href="https://github.com/${data.upstream}/commit/${r.sha}">${r.sha.slice(0, 7)}</a>${r.sync ? ' &middot; config synced ' + day(r.sync) : ''}</small></h3>${items}</div>`;
+  };
+  const relBox = document.getElementById('releases');
+  let shown = 0;
+  const showMore = () => {
+    const next = withChanges.slice(shown, shown + (shown === 0 ? 6 : 12));
+    shown += next.length;
+    const btn = relBox.querySelector('.more');
+    if (btn) btn.remove();
+    relBox.insertAdjacentHTML('beforeend', next.map(relHtml).join(''));
+    if (shown < withChanges.length) {
+      relBox.insertAdjacentHTML('beforeend', `<div class="more"><button type="button">Show older releases (${withChanges.length - shown} more)</button></div>`);
+      relBox.querySelector('.more button').addEventListener('click', showMore);
+    }
+  };
+  showMore();
+
+  // Settings table
+  const now = Date.now();
+  let filter = 'all', limit = 40;
+  const table = document.getElementById('settingsTable');
+  const moreBtn = document.getElementById('moreSettings');
+  const draw = () => {
+    const q = document.getElementById('q').value.trim().toLowerCase();
+    let rows = data.current.filter((r) => {
+      if (filter === 'recent' && !(r.changes > 0 && now - Date.parse(r.since) < 30 * 864e5)) return false;
+      if (filter === 'switch' && r.type !== 'bool') return false;
+      if (filter === 'named' && !r.label) return false;
+      if (!q) return true;
+      return (r.key + ' ' + (r.label || '') + ' ' + (r.help || '') + ' ' + r.name).toLowerCase().includes(q);
+    });
+    rows.sort((a, b) => Date.parse(b.since) - Date.parse(a.since) || a.key.localeCompare(b.key));
+    const total = rows.length;
+    rows = rows.slice(0, limit);
+    table.innerHTML = total === 0 ? '<tbody><tr><td class="empty">Nothing matches.</td></tr></tbody>' :
+      `<thead><tr><th>Setting</th><th>Value now</th><th class="hide-s">Last moved</th></tr></thead><tbody>` + rows.map((r) => {
+        const v = r.type === 'bool' ? `<span class="${r.value === 'true' ? 'pos' : 'zero'}">${r.value === 'true' ? 'ON' : 'off'}</span>` : `<span class="val" title="${esc(r.value)}">${esc(clip(r.value, 46))}</span>`;
+        const moved = r.changes > 0 ? `${day(r.since)}<div class="was">was ${esc(clip(r.was ?? '', 30))}</div>` : `<span class="was">unchanged since ${day(r.first)}</span>`;
+        return `<tr><td>${r.label ? `<div class="name">${esc(r.label)}</div>` : ''}<div class="key">${esc(shortKey(r.key))}</div>${r.help ? `<div class="help">${esc(r.help)}</div>` : ''}</td><td>${v}</td><td class="hide-s">${moved}</td></tr>`;
+      }).join('') + '</tbody>';
+    moreBtn.hidden = total <= limit;
+    moreBtn.textContent = `Show more (${total - limit} left)`;
+  };
+  document.getElementById('q').addEventListener('input', () => { limit = 40; draw(); });
+  document.querySelectorAll('.toolbar button').forEach((b) => b.addEventListener('click', () => {
+    filter = b.dataset.f; limit = 40;
+    document.querySelectorAll('.toolbar button').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+    draw();
+  }));
+  moreBtn.addEventListener('click', () => { limit += 80; draw(); });
+  draw();
+
+  // Labels
+  const labels = [...data.labels].sort((a, b) => (b.isNew ? 1 : 0) - (a.isNew ? 1 : 0) || a.name.localeCompare(b.name));
+  document.getElementById('labelList').innerHTML = labels.length ? labels.map((l) =>
+    `<div class="label"><h3>${esc(l.name)}${l.isNew ? `<span class="tag new">new ${day(l.isNew)}</span>` : ''}</h3>${l.about ? `<p>${esc(l.about)}</p>` : ''}${l.effect ? `<p class="eff">${esc(l.effect)}</p>` : ''}</div>`).join('') : '<div class="empty">No labels found in this release.</div>';
+
+  document.getElementById('foot').textContent = `Page data built ${new Date(data.generatedAt).toUTCString()} from release ${data.head.sha.slice(0, 7)}.`;
+}
+
+fetch('data.json', { cache: 'no-cache' }).then((r) => r.json()).then(render).catch((e) => {
+  document.getElementById('points').insertAdjacentHTML('beforebegin', `<p class="note">Could not load the data file (${esc(e.message)}). If you opened this page from your disk, run it through a local web server.</p>`);
+});
+</script>
+</body>
+</html>

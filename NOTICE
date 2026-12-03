@@ -1,0 +1,11 @@
+X Algo Watch
+Copyright (c) 2026 0mis
+
+The file docs/data.json is generated from the public repository
+https://github.com/xai-org/x-algorithm, published by X Corp. under the
+Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
+It contains setting names, setting values and label descriptions taken from
+that repository, reorganized and compared across releases. No other part of
+that repository is included here.
+
+This project is not affiliated with, endorsed by, or connected to X Corp. or xAI.

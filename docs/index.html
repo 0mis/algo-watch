@@ -7,6 +7,13 @@
 <meta name="description" content="Every weight and switch in X's open-source ranking code, what changed in each release, and what each label does. Read straight from X's public repository and updated automatically.">
 <meta property="og:title" content="X Algo Watch">
 <meta property="og:description" content="What X's own ranking code says today, and what changed. Free and open source.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://0mis.github.io/x-algo-watch/">
+<meta property="og:image" content="https://0mis.github.io/x-algo-watch/card.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="X Algo Watch">
+<meta name="twitter:description" content="What X's own ranking code says today, and what changed. Free and open source.">
+<meta name="twitter:image" content="https://0mis.github.io/x-algo-watch/card.png">
 <style>
   :root {
     --bg: #0c0d10; --panel: #15161b; --panel2: #1c1e25; --line: #2b2d36; --text: #f2f2f4; --dim: #a3a5b0;
@@ -69,6 +76,11 @@
   button { font: inherit; font-size: 14px; font-weight: 700; color: var(--text); background: var(--chip); border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; cursor: pointer; }
   button[aria-pressed="true"] { background: var(--text); color: var(--bg); border-color: var(--text); }
   .more { padding: 12px 14px; text-align: center; }
+  .glance { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 22px; }
+  .g { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; }
+  .g .k { font-size: 12px; text-transform: uppercase; letter-spacing: 0.8px; color: var(--dim); font-weight: 700; }
+  .g .v { font-size: 30px; font-weight: 900; line-height: 1.15; margin-top: 4px; font-variant-numeric: tabular-nums; }
+  .g .d { color: var(--dim); font-size: 14.5px; margin-top: 2px; }
   .note { background: var(--panel2); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; }
   .note li { margin: 6px 0; }
   .label { padding: 14px 16px; border-bottom: 1px solid var(--line); }
@@ -85,6 +97,7 @@
     .was { white-space: normal; }
     td.num { white-space: normal; min-width: 92px; }
     .chg { grid-template-columns: 1fr; }
+    .glance { grid-template-columns: 1fr; }
     .tag { justify-self: start; }
   }
 </style>
@@ -99,6 +112,8 @@
       <a href="#points">Points table</a><a href="#changes">What changed</a><a href="#settings">Every setting</a><a href="#labels">Labels</a><a href="#read">How to read this</a><a href="https://github.com/0mis/x-algo-watch">GitHub</a>
     </nav>
   </header>
+
+  <div class="glance" id="glance"></div>
 
   <section id="points">
     <h2>What each action is worth</h2>
@@ -206,6 +221,20 @@ function render(data) {
   };
   document.getElementById('pointsTable').innerHTML =
     `<thead><tr><th>When X predicts a viewer will ...</th><th class="num">Weight</th><th class="num hide-s">In likes</th><th class="hide-s">Since ${day(data.firstRelease)}</th></tr></thead><tbody>${actions.map(row).join('')}</tbody>`;
+
+  // At a glance
+  const top = actions[0], bottom = actions[actions.length - 1];
+  let latest = null;
+  for (const r of data.releases) {
+    const c = r.changes.find((x) => x.kind === 'changed' && x.group === 'action');
+    if (c) { latest = { c, r }; break; }
+  }
+  const card = (k, v, d, cls) => `<div class="g"><div class="k">${k}</div><div class="v ${cls}">${v}</div><div class="d">${d}</div></div>`;
+  document.getElementById('glance').innerHTML = [
+    latest ? card('Latest change to a weight', esc(latest.c.from) + ' &rarr; ' + esc(latest.c.to), esc(latest.c.label) + ', ' + day(latest.r.date), Number(latest.c.to) < 0 ? 'neg' : 'pos') : '',
+    top ? card('Worth the most', '+' + esc(String(top.number)), esc(top.label) + (like ? ', as much as ' + esc(likesText(top.number / like)) : ''), 'pos') : '',
+    bottom ? card('Costs the most', esc(String(bottom.number)), esc(bottom.label) + (like ? ', as much as ' + esc(likesText(Math.abs(bottom.number) / like)) : ''), 'neg') : '',
+  ].join('');
 
   // Releases
   const withChanges = data.releases.filter((r) => r.changes.length);

@@ -4,6 +4,8 @@
 
 Live page: **https://0mis.github.io/x-algo-watch/**
 
+![The points table on the live page](docs/preview.png)
+
 X publishes the code that ranks the For You feed at [xai-org/x-algorithm](https://github.com/xai-org/x-algorithm) and updates it most days. The numbers that matter sit in one long file that few people open. This project reads that file for every release, compares it with the one before, and puts the result on one page anyone can read.
 
 It checks X's repository every 6 hours and updates itself.

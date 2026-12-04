@@ -64,9 +64,33 @@ const RULES = {
     '"Bait" labels: posts checked per feed',
     'How many top posts are checked for those labels on each feed build.',
   ],
+  vm_ranker_exclude_ineligible_engagement_heads: [
+    '"Bait" labels take effect',
+    'When on, a post labeled as pushing for replies, shares or clicks loses its score for that action.',
+  ],
   vm_ranker_negativity_demotion_enabled: [
     'Cut for high repost-to-like posts',
     "A cut for non-followers' posts with many reposts per like or unusually many link clicks.",
+  ],
+  vm_ranker_negativity_demotion_multiplier: [
+    'Repost-to-like cut: multiplier',
+    'The score of a post caught by that cut is multiplied by this.',
+  ],
+  vm_ranker_negativity_demotion_repost_like_ratio: [
+    'Repost-to-like cut: ratio',
+    'Reposts divided by likes above this can trigger the cut.',
+  ],
+  vm_ranker_negativity_demotion_min_likes: [
+    'Repost-to-like cut: minimum likes',
+    'The ratio is only checked on posts with at least this many likes.',
+  ],
+  vm_ranker_negativity_demotion_open_link_ratio: [
+    'Repost-to-like cut: link-click ratio',
+    'A predicted link-click score this many times the typical top post can also trigger the cut.',
+  ],
+  vm_ranker_content_dedup_enabled: [
+    'One copy per feed (ranker switch)',
+    'When on, the ranker keeps only the best-scoring copy of the same media in a feed.',
   ],
   vm_ranker_send_content_dedup_inputs: [
     'One copy per feed',

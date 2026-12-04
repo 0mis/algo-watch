@@ -1,0 +1,124 @@
+[
+  {
+    "id": "2026-12-04-bait-labels-on",
+    "date": "2026-12-04",
+    "title": "The \"bait\" labels now take effect in the ranker's code",
+    "body": [
+      "In the release of December 4, one line changed in the ranker's own settings file: the switch vm_ranker_exclude_ineligible_engagement_heads went from off to on.",
+      "The scoring code shows what the switch does. A post labeled as pushing people to reply loses its predicted reply score. A post labeled as pushing shares loses its share, share-by-DM and copy-link scores. A post labeled as pushing clicks loses its click score and its time-after-opening score. Likes, reposts, quotes, follows and time on the post still count.",
+      "The labels come from X's Grok-based spam check. A verdict of pushing replies also sets the clicks label. Sending the labels to the ranker has been on in the mirrored config file since December 2, so both halves are now on in the published code."
+    ],
+    "points": [
+      "What cannot be known from the code: the ranker file holds defaults written in code, not values mirrored from X's live configuration, so an experiment can still override it.",
+      "The prompt that decides what counts as pushing for replies, shares or clicks is not published."
+    ],
+    "sources": [
+      { "label": "vm-ranker/params.rs", "path": "vm-ranker/params.rs", "sha": "e7afa63d" },
+      { "label": "value_model.rs", "path": "vm-ranker/scoring/value_model.rs", "sha": "e7afa63d" },
+      { "label": "Grok spam check", "path": "grox/flows/ptos/task_write_safety_post_annotations_result_sink.py", "sha": "e7afa63d" },
+      { "label": "label descriptions", "path": "under-the-hood/strato/lib/underTheHoodLabels.strato", "sha": "e7afa63d" }
+    ]
+  },
+  {
+    "id": "2026-12-04-also-in-release",
+    "date": "2026-12-04",
+    "title": "Also in the December 4 release",
+    "points": [
+      "A new setting lets the ranker be sent the list of accounts a viewer follows. Its size is 0, so it is off.",
+      "A new filter can hide soft adult content from viewers whose history shows they do not view it. Its switch is off.",
+      "The ranking request gained a field for how many posts the viewer has been served in the session. It describes the viewer's feed, not the author.",
+      "The check on quoted posts in the visibility filter lost its off, shadow and serve modes, so it is no longer optional.",
+      "Automated enforcement now skips gray-badge accounts.",
+      "Still off: the cut for posts with many reposts per like, and the one-copy-per-feed switch."
+    ],
+    "sources": [
+      { "label": "param.rs", "path": "home-mixer/params/param.rs", "sha": "e7afa63d" },
+      { "label": "recsys.proto", "path": "phoenix/crates/serving/xai-recsys-proto/proto/recsys.proto", "sha": "e7afa63d" },
+      { "label": "soft adult-content filter", "path": "home-mixer/filters/non_nsfw_consumer_soft_nsfw_filter.rs", "sha": "e7afa63d" },
+      { "label": "quote.rs", "path": "visibility-filtering/quote.rs", "sha": "e7afa63d" },
+      { "label": "enforcement rules", "path": "abuse-enforcement-service/service-lib/src/rules.rs", "sha": "e7afa63d" }
+    ]
+  },
+  {
+    "id": "2026-12-03-unlisted-labels",
+    "date": "2026-12-03",
+    "title": "Two post labels the label report does not describe",
+    "body": [
+      "X's label report describes 22 labels. The code applies at least two more to posts."
+    ],
+    "points": [
+      "COPYPASTA_SPAM: a scheduled job groups posts with duplicate text and labels each one. Test accounts, high-page-rank accounts and gray-badge accounts are skipped. A matching job covers replies.",
+      "NegativeSentiment: the Grok-based post screen scores a post for doom, neutral, uplifting and outrage, and can mark it as negative. The label is fetched together with the bait labels and sent to the ranker with each candidate. The published scoring code does not show what the ranker does with it."
+    ],
+    "sources": [
+      { "label": "duplicate-text rule", "path": "botmaker-rules/scarecrow/bot/BBQDuplicateTextProd.bot", "sha": "e7afa63d" },
+      { "label": "negative-sentiment task", "path": "grox/flows/upa/task_apply_negative_sentiment_label.py", "sha": "e7afa63d" },
+      { "label": "sentiment scores", "path": "grox/flows/upa/state_post_safety.py", "sha": "e7afa63d" },
+      { "label": "labels sent to the ranker", "path": "home-mixer/scorers/vm_ranker_engagement_labels.rs", "sha": "e7afa63d" },
+      { "label": "the 22 described labels", "path": "under-the-hood/strato/lib/underTheHoodLabels.strato", "sha": "e7afa63d" }
+    ]
+  },
+  {
+    "id": "2026-12-03-account-labels",
+    "date": "2026-12-03",
+    "title": "What the published rules can put on a whole account",
+    "points": [
+      "One published rule labels an account as spam. When an account pins a post whose link is rated bad or low quality, the account gets SPAM_HIGH_RECALL for one week. Test accounts, high-page-rank accounts and gray-badge accounts are skipped.",
+      "Labels on posts roll up into an account label only for adult content, for 7 days at most. No published rule turns spam-labeled posts into a spam label on the account.",
+      "The monthly label report is built from every label change on the account record, so an account label would be listed there."
+    ],
+    "sources": [
+      { "label": "pinned-link rule", "path": "botmaker-rules/scarecrow/bot/PinnedLowQualityOrBadUrl.bot", "sha": "e7afa63d" },
+      { "label": "post-to-account rules", "path": "safety-label-user-agg/postToUserLabelRules.strato", "sha": "e7afa63d" },
+      { "label": "report job", "path": "under-the-hood/scalding/AccountLabelEvents.scala", "sha": "e7afa63d" }
+    ]
+  },
+  {
+    "id": "2026-12-03-pasted-flag",
+    "date": "2026-12-03",
+    "title": "Pasting: one flag, and the code uses it for replies",
+    "points": [
+      "Each post record has a yes or no field for whether it was pasted, next to the app it was written in.",
+      "The only published use: the model that scores replies for spam is shown whether the reply was pasted, along with the replier's replies in the last 24 hours, blocks received in the last 24 hours, follower count and account language.",
+      "Nothing in the published code separates a pasted image or video from an attached one, and nothing mentions pasted links. The file that uses the flag last changed on August 26, 2026."
+    ],
+    "sources": [
+      { "label": "post record", "path": "grox/core/data_loaders/data_types.py", "sha": "e7afa63d" },
+      { "label": "reply-spam prompt signals", "path": "grox/core/lm/thread.py", "sha": "e7afa63d" },
+      { "label": "reply ranking task", "path": "grox/flows/reply_spam/task_rank_replies.py", "sha": "e7afa63d" }
+    ]
+  },
+  {
+    "id": "2026-12-03-no-time-on-app",
+    "date": "2026-12-03",
+    "title": "No input for how long an author is on the app",
+    "points": [
+      "The ranking request describes an author by id, follower count, verified state, and the viewer's relationship and past engagement with them. There is no field for an author's time on the app or how much they scroll.",
+      "The session fields in that request are about the time a viewer spends on outside links and on video.",
+      "Account-level drops in the visibility rules cover suspended, deactivated, protected, blocked, muted and adult accounts, plus filters a viewer chooses."
+    ],
+    "sources": [
+      { "label": "recsys.proto", "path": "phoenix/crates/serving/xai-recsys-proto/proto/recsys.proto", "sha": "f8902ae4" },
+      { "label": "author rules", "path": "visibility-filtering/rules/author_rules.rs", "sha": "f8902ae4" }
+    ]
+  },
+  {
+    "id": "2026-12-03-releases-dec-2-3",
+    "date": "2026-12-03",
+    "title": "The releases of December 2 and 3",
+    "points": [
+      "\"Not interested\" went from -53.07 to -55.72. With a like at 0.708, one predicted \"Not interested\" weighs about as much as 79 likes.",
+      "Three labels for posts that push for replies, shares or clicks were added, and home-mixer began sending them to the ranker for the top 200 candidates of each feed build.",
+      "The boost for brand-new posts now needs the post's language to be one the viewer understands. A post with no language code still passes. The limits did not change: 50,000 followers and 7,200 seconds.",
+      "The automatic reply-spam checks are skipped when the parent post mentions the replier, or is someone else's reply to the replier.",
+      "Notifications are now dropped for any viewer who mutes the author, followers included.",
+      "Written and switched off: a cut (times 0.3) for non-followers' posts with at least 50 likes and more than 0.07 reposts per like, or an unusually high link-click score; one copy of the same media per feed; a finished-the-video term, weight 0, for videos of 30 seconds or more."
+    ],
+    "sources": [
+      { "label": "param.rs, Dec 2", "path": "home-mixer/params/param.rs", "sha": "134239eb" },
+      { "label": "repost-to-like cut", "path": "vm-ranker/scoring/negativity_demotion.rs", "sha": "f8902ae4" },
+      { "label": "new-post boost", "path": "home-mixer/scorers/author_cold_start.rs", "sha": "f8902ae4" },
+      { "label": "reply checks", "path": "abuse-enforcement-service/service-lib/src/safety_checks.rs", "sha": "f8902ae4" }
+    ]
+  }
+]

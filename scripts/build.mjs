@@ -12,7 +12,11 @@ import { fileURLToPath } from 'node:url';
 import { describe } from './names.mjs';
 
 const UPSTREAM = 'xai-org/x-algorithm';
+// The file X says it mirrors from its live configuration.
 const PARAM_FILE = 'home-mixer/params/param.rs';
+// The ranker's own settings file. It holds the defaults written in the ranker's code,
+// including switches that do not appear in the mirrored file.
+const RANKER_FILE = 'vm-ranker/params.rs';
 const LABEL_FILE = 'under-the-hood/strato/lib/underTheHoodLabels.strato';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -136,59 +140,77 @@ export function parseLabels(source) {
 const isNumber = (v) => /^-?\d[\d_]*(\.\d+)?$/.test(v);
 const toNumber = (v) => Number(v.replace(/_/g, ''));
 
-async function main() {
-  console.log(`Reading ${UPSTREAM} ...`);
-  const commits = await commitsFor(PARAM_FILE);
-  console.log(`${commits.length} releases touched ${PARAM_FILE}`);
+// What moved between two versions of a settings file. `before` is null for the first version.
+export function diffParams(before, after) {
+  const changes = [];
+  if (!before) return changes;
+  for (const [key, p] of after) {
+    const old = before.get(key);
+    if (!old) changes.push({ kind: 'added', key, to: p.value });
+    else if (old.value !== p.value) changes.push({ kind: 'changed', key, from: old.value, to: p.value });
+  }
+  for (const [key, p] of before) {
+    if (!after.has(key)) changes.push({ kind: 'removed', key, from: p.value });
+  }
+  return changes;
+}
 
+// One list of releases from both files, newest first. A release that touched both
+// files appears once, with each change marked by the file it came from.
+export function mergeReleases(config, ranker) {
+  const bySha = new Map();
+  const add = (list, src) => {
+    for (const r of list) {
+      const have = bySha.get(r.sha) || { sha: r.sha, date: r.date, sync: null, total: null, changes: [] };
+      if (src === 'config') {
+        have.sync = r.sync ?? null;
+        have.total = r.total ?? null;
+      }
+      have.changes.push(...r.changes.map((c) => ({ ...c, src })));
+      bySha.set(r.sha, have);
+    }
+  };
+  add(config, 'config');
+  add(ranker, 'ranker');
+  return [...bySha.values()].sort((a, b) => Date.parse(b.date) - Date.parse(a.date));
+}
+
+// Walk every release of one settings file and record each change.
+async function track(file, { withSync = false } = {}) {
+  const commits = await commitsFor(file);
   const history = {}; // key -> [{ date, sha, value }] (change points only)
-  const meta = {}; // key -> { name, type }
   const releases = [];
   let previous = null;
 
   for (const commit of commits) {
-    const source = await raw(commit.sha, PARAM_FILE);
+    const source = await raw(commit.sha, file);
     if (!source) continue;
     const params = parseParams(source);
     if (params.size === 0) continue;
-    const changes = [];
+    const changes = diffParams(previous, params);
     for (const [key, p] of params) {
-      meta[key] = { name: p.name, type: p.type };
-      const before = previous?.get(key);
-      if (!before) {
-        if (previous) changes.push({ kind: 'added', key, to: p.value });
-        history[key] = [{ date: commit.date, sha: commit.sha, value: p.value }];
-      } else if (before.value !== p.value) {
-        changes.push({ kind: 'changed', key, from: before.value, to: p.value });
-        history[key].push({ date: commit.date, sha: commit.sha, value: p.value });
+      if (!history[key]) history[key] = [{ date: commit.date, sha: commit.sha, value: p.value }];
+    }
+    for (const c of changes) {
+      if (c.kind === 'changed') history[c.key].push({ date: commit.date, sha: commit.sha, value: c.to });
+      if (c.kind === 'removed') history[c.key].push({ date: commit.date, sha: commit.sha, value: null });
+      if (c.kind === 'added' && history[c.key].at(-1).value === null) {
+        history[c.key].push({ date: commit.date, sha: commit.sha, value: c.to });
       }
     }
-    if (previous) {
-      for (const [key, p] of previous) {
-        if (!params.has(key)) {
-          changes.push({ kind: 'removed', key, from: p.value });
-          history[key].push({ date: commit.date, sha: commit.sha, value: null });
-        }
-      }
-    }
-    releases.push({
-      sha: commit.sha,
-      date: commit.date,
-      sync: parseSync(source),
-      total: params.size,
-      changes,
-    });
+    const release = { sha: commit.sha, date: commit.date, total: params.size, changes };
+    if (withSync) release.sync = parseSync(source);
+    releases.push(release);
     previous = params;
   }
+  if (!previous) throw new Error(`no settings found in ${file}`);
+  return { commits: commits.length, history, releases, params: previous };
+}
 
-  const head = releases[releases.length - 1];
-  const likeWeight = previous.has('rust_home_mixer_favorite_weight')
-    ? toNumber(previous.get('rust_home_mixer_favorite_weight').value)
-    : null;
-
-  const current = [...previous].map(([key, p]) => {
-    const points = history[key];
-    const info = describe(key);
+// The table of settings as they stand in the newest release of one file.
+function currentRows(tracked) {
+  return [...tracked.params].map(([key, p]) => {
+    const points = tracked.history[key];
     const row = {
       key,
       name: p.name,
@@ -197,12 +219,34 @@ async function main() {
       since: points[points.length - 1].date,
       first: points[0].date,
       changes: points.length - 1,
-      ...info,
+      ...describe(key),
     };
     if (points.length > 1) row.was = points[points.length - 2].value;
     if (isNumber(p.value)) row.number = toNumber(p.value);
     return row;
   });
+}
+
+async function main() {
+  console.log(`Reading ${UPSTREAM} ...`);
+  const config = await track(PARAM_FILE, { withSync: true });
+  console.log(`${config.commits} releases touched ${PARAM_FILE}`);
+
+  // The ranker file is extra. If it cannot be read, the page still gets the main file.
+  let ranker = null;
+  try {
+    ranker = await track(RANKER_FILE);
+    console.log(`${ranker.commits} releases touched ${RANKER_FILE}`);
+  } catch (err) {
+    console.warn(`ranker file skipped: ${err.message}`);
+  }
+
+  const head = config.releases[config.releases.length - 1];
+  const likeWeight = config.params.has('rust_home_mixer_favorite_weight')
+    ? toNumber(config.params.get('rust_home_mixer_favorite_weight').value)
+    : null;
+
+  const current = currentRows(config);
 
   // Labels: X's own description of each label, at the newest commit that has the file.
   let labels = [];
@@ -224,10 +268,29 @@ async function main() {
   }
 
   const numericHistory = {};
-  for (const [key, points] of Object.entries(history)) {
+  for (const [key, points] of Object.entries(config.history)) {
     if (points.length > 1 && points.every((p) => p.value === null || isNumber(p.value))) {
       numericHistory[key] = points.map((p) => [p.date.slice(0, 10), p.value === null ? null : toNumber(p.value)]);
     }
+  }
+
+  // Each file's first version is the starting point, not a change.
+  const merged = mergeReleases(config.releases.slice(1), ranker ? ranker.releases.slice(1) : []);
+  const shas = new Set([...config.releases, ...(ranker ? ranker.releases : [])].map((r) => r.sha));
+
+  let rankerData = null;
+  if (ranker) {
+    const rankerHead = ranker.releases[ranker.releases.length - 1];
+    rankerData = {
+      file: RANKER_FILE,
+      head: { sha: rankerHead.sha, date: rankerHead.date, total: rankerHead.total },
+      firstRelease: ranker.releases[0].date,
+      current: currentRows(ranker).map((row) => {
+        // Where the mirrored file has the same setting, say what it holds.
+        const live = config.params.get(row.key);
+        return live ? { ...row, live: live.value } : row;
+      }),
+    };
   }
 
   const data = {
@@ -236,14 +299,14 @@ async function main() {
     paramFile: PARAM_FILE,
     labelFile: LABEL_FILE,
     head: { sha: head.sha, date: head.date, sync: head.sync, total: head.total },
-    firstRelease: releases[0].date,
+    newest: { sha: merged[0]?.sha ?? head.sha, date: merged[0]?.date ?? head.date },
+    firstRelease: config.releases[0].date,
+    releaseCount: shas.size,
     likeWeight,
-    releases: releases
-      .slice(1)
-      .reverse()
-      .map((r) => ({ ...r, changes: r.changes.map((c) => ({ ...c, ...describe(c.key) })) })),
+    releases: merged.map((r) => ({ ...r, changes: r.changes.map((c) => ({ ...c, ...describe(c.key) })) })),
     current,
     history: numericHistory,
+    ranker: rankerData,
     labels,
     labelsSha,
   };
@@ -267,7 +330,7 @@ async function main() {
   await writeFile(outFile, JSON.stringify(data));
   const changed = data.releases.filter((r) => r.changes.length).length;
   console.log(
-    `Wrote docs/data.json: ${current.length} parameters, ${data.releases.length} releases (${changed} with changes), ${labels.length} labels.`,
+    `Wrote docs/data.json: ${current.length} settings in the mirrored file, ${rankerData ? rankerData.current.length : 0} in the ranker file, ${data.releaseCount} releases (${changed} with changes), ${labels.length} labels.`,
   );
 }
 

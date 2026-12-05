@@ -27,16 +27,19 @@
       "Three live mechanics in home-mixer and xai-value-model shape how new posts under 50,000 followers enter non-follower feeds and how repeat posts from the same author are throttled in a single feed pull."
     ],
     "points": [
-      "Author cold-start (EnableViewerColdStart true) applies only to non-reply, non-repost posts from authors with at most 50,000 followers, under 2 hours old (7,200s) and under 200 Home timeline impressions, ranked within the top 97% of scored candidates.",
+      "Author cold-start (EnableViewerColdStart true) applies only to non-reply, non-repost posts from authors with at most 50,000 followers, under 2 hours old (7,200s) AND under 200 Home timeline impressions, ranked within the top 97% of scored candidates. Because both limits must hold, a post leaves cold-start as soon as it passes 200 Home impressions rather than staying in it for two full hours.",
       "Eligible cold-start candidates compete via Thompson sampling (EnableColdStartThompsonSampling true) using Beta(0.75 + fav_count, 49.25 + max(home_views - fav_count, 0)) — a 1.5% prior like rate. From the top 2 sampled posts (ColdStartTsTopK = 2), the higher Phoenix-scored candidate is lifted to match rank 15 (ColdStartSlotMin = 15, ColdStartSlotMax = 16).",
-      "Phoenix retrieval maintains a separate 200-candidate cold-start index (PhoenixColdStartMaxResults = 200); the dataset filter defaults to posts under 2 hours old with fewer than 500 views and fewer than 8 likes.",
-      "Author diversity decay (EnableAuthorDiversity true, decay 0.5, floor 0.25) multiplies each author's k-th post in the same feed build by 0.25 + 0.75 * 0.5^k: 1.0x for the first post, 0.625x for the second, 0.4375x for the third, and approaching 0.25x.",
+      "Phoenix retrieval maintains a separate 200-candidate cold-start index (PhoenixColdStartMaxResults = 200); the dataset filter defaults to posts under 2 hours old AND with fewer than 500 views and fewer than 8 likes.",
+      "Author diversity decay is hardcoded false in home-mixer's local value model and defaults to true in vm-ranker/params.rs (decay 0.5, floor 0.25, behind ComputeValueModel default false in code defaults). It has no time window: within one feed build it orders an author's unseen candidates (up to 48 hours old) by score and multiplies the k-th post by 0.25 + 0.75 * 0.5^k (1.0x for the highest-scored post, 0.625x for the second, 0.4375x for the third). Once the viewer sees the top post, PreviouslySeenPostsFilter drops it on later pulls so the next-best post scores at 1.0x.",
       "Before scoring, FairShareRankingFilter (EnableFairShareRanking true) trims candidates proportionally across each retrieval source (in-network, SimClusters, Phoenix retrieval, Popular Posts) when total candidates exceed PhoenixScoresResultSize (2,800)."
     ],
     "sources": [
       { "label": "author_cold_start.rs", "path": "home-mixer/scorers/author_cold_start.rs", "sha": "e7afa63d" },
       { "label": "cold_pool_filter.py", "path": "phoenix/xrex/data/cold_pool_filter.py", "sha": "e7afa63d" },
       { "label": "scoring.rs", "path": "xai-value-model/scoring.rs", "sha": "e7afa63d" },
+      { "label": "home-mixer value_model.rs", "path": "home-mixer/scorers/value_model.rs", "sha": "e7afa63d" },
+      { "label": "vm-ranker/params.rs", "path": "vm-ranker/params.rs", "sha": "e7afa63d" },
+      { "label": "previously_seen_posts_filter.rs", "path": "home-mixer/filters/previously_seen_posts_filter.rs", "sha": "e7afa63d" },
       { "label": "fair_share_ranking_filter.rs", "path": "home-mixer/filters/fair_share_ranking_filter.rs", "sha": "e7afa63d" },
       { "label": "param.rs", "path": "home-mixer/params/param.rs", "sha": "e7afa63d" }
     ]

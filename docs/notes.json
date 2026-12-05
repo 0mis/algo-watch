@@ -1,5 +1,48 @@
 [
   {
+    "id": "2026-12-05-post-and-author-counts-in-ranker",
+    "date": "2026-12-05",
+    "title": "Dwell buckets and author-level counts are sent to the ranker",
+    "body": [
+      "Three hydration switches are on in the mirrored config file: engagement counts, extended post counts, and author engagement counts. Each candidate sent to the neural ranker carries live counters from both the post and the author."
+    ],
+    "points": [
+      "Post counts sent in TweetInfo include likes, reposts, quotes, replies, total views, Home timeline views, bookmarks, shares, clicks, \"Not interested\" counts, reports, and video quality views.",
+      "Extended post counts break reading time into six linger buckets: under 10 seconds, 10 to 30 seconds, 30 to 60 seconds, 60 to 120 seconds, 2 to 5 minutes, and 5 minutes or more.",
+      "Author engagement counts (home_author_organic_engagement_counts, 60-second cache) send the author's rolling organic engagement counters on every candidate.",
+      "What cannot be known from the code: how strongly the trained model weights bookmarks, linger buckets, or author counts, because model weights are not published."
+    ],
+    "sources": [
+      { "label": "param.rs", "path": "home-mixer/params/param.rs", "sha": "e7afa63d" },
+      { "label": "TweetInfo builder", "path": "home-mixer/models/candidate.rs", "sha": "e7afa63d" },
+      { "label": "post counts hydrator", "path": "home-mixer/candidate_hydrators/engagement_counts_hydrator.rs", "sha": "e7afa63d" },
+      { "label": "author counts hydrator", "path": "home-mixer/candidate_hydrators/author_engagement_counts_hydrator.rs", "sha": "e7afa63d" },
+      { "label": "author counts client", "path": "home-mixer/clients/author_engagement_counts_client.rs", "sha": "e7afa63d" }
+    ]
+  },
+  {
+    "id": "2026-12-05-viral-pools-and-dpp-similarity",
+    "date": "2026-12-05",
+    "title": "How non-follower pools, Popular Posts and similarity reranking work",
+    "body": [
+      "Non-follower posts enter a viewer's Home feed through three active sources in the mirrored config: Phoenix retrieval (up to 1,000 candidates plus 200 cold-start), SimClusters (48-hour posts above cosine similarity 0.5), and Popular Posts (top 500 posts under 24 hours old, max 5 per author, refreshed every 60 seconds)."
+    ],
+    "points": [
+      "Popular Posts ranks by projected 24-hour views using an 8-hour half-life and a 30-minute age floor: views * (1 - 2^(-24/8)) / (1 - 2^(-max(age_hours, 0.5)/8)). At 30 minutes old a post's view count is projected at about 20.6x.",
+      "In the ranker's settings file, out-of-network posts (and in-network replies and reposts) default to an OonWeightFactor of 0.75.",
+      "A greedy DPP reranker (DppEnabled true, theta 0.65, top 150 candidates) suppresses posts whose embeddings are too similar to higher-scored posts already selected in that feed load.",
+      "Comments in the value model note that an action counts in the recommendation system only when taken on a post served in Home Timeline; navigating directly to a post (for example from a group chat) has no ranking impact.",
+      "Home-mixer is already sending viewer-sequence inputs for user debiasing (VMRankerSendDebiasInputs true), while the ranker's UserDebiasEnabled switch defaults to false."
+    ],
+    "sources": [
+      { "label": "popular_posts.rs", "path": "home-mixer/util/popular_posts.rs", "sha": "e7afa63d" },
+      { "label": "simclusters_source.rs", "path": "home-mixer/sources/simclusters_source.rs", "sha": "e7afa63d" },
+      { "label": "dpp.rs", "path": "vm-ranker/dpp.rs", "sha": "e7afa63d" },
+      { "label": "vm-ranker/params.rs", "path": "vm-ranker/params.rs", "sha": "e7afa63d" },
+      { "label": "scoring.rs", "path": "xai-value-model/scoring.rs", "sha": "e7afa63d" }
+    ]
+  },
+  {
     "id": "2026-12-04-bait-labels-on",
     "date": "2026-12-04",
     "title": "The \"bait\" labels now take effect in the ranker's code",

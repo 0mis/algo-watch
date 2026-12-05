@@ -1,5 +1,25 @@
 [
   {
+    "id": "2026-12-05-simclusters-oon-filter-and-post-engagers",
+    "date": "2026-12-05",
+    "title": "How SimClusters matches posts, OON repost/reply drops, and shadow-tested engager lists",
+    "body": [
+      "Reading the retrieval source, out-of-network filter, and hydrator code at e7afa63d clarifies three mechanics: how SimClusters picks non-follower candidates, which out-of-network post types are hard-dropped before scoring, and a shadow-tested engager-identity feature."
+    ],
+    "points": [
+      "SimclustersSource (EnableSimclustersSource true) seeds from the viewer's explicit and implicit post engagements up to 90 days old (newest first), matching each seed's LOG_FAV_LONGEST_L2_EMBEDDING_TWEET against candidates under 48 hours old (LOG_FAV_BASED_TWEET) with cosine similarity above 0.5, scanning up to 50 clusters and 800 posts per cluster, then interleaving up to 800 candidates.",
+      "OONRetweetReplyFilter hard-drops every out-of-network repost before scoring, drops every out-of-network reply while EnablePhoenixOonReplies defaults to false, and drops any reply whose parent ancestor chain is empty.",
+      "Written and running on shadow traffic (EnablePostEngagers defaults to false, but PostEngagersHydrator runs when query.is_shadow_traffic is true): each candidate can carry up to 32 positive engagers and 8 negative engagers (user_ids, action_bits, and engagement age in seconds) into TweetInfo.post_engagers."
+    ],
+    "sources": [
+      { "label": "simclusters_source.rs", "path": "home-mixer/sources/simclusters_source.rs", "sha": "e7afa63d" },
+      { "label": "oon_retweet_reply_filter.rs", "path": "home-mixer/filters/oon_retweet_reply_filter.rs", "sha": "e7afa63d" },
+      { "label": "post_engagers_hydrator.rs", "path": "home-mixer/candidate_hydrators/post_engagers_hydrator.rs", "sha": "e7afa63d" },
+      { "label": "post_engagers.rs", "path": "home-mixer/util/post_engagers.rs", "sha": "e7afa63d" },
+      { "label": "param.rs", "path": "home-mixer/params/param.rs", "sha": "e7afa63d" }
+    ]
+  },
+  {
     "id": "2026-12-05-cold-start-diversity-and-fair-share",
     "date": "2026-12-05",
     "title": "Cold-start Thompson sampling, author-repeat decay and fair-share trimming",

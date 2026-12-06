@@ -1,5 +1,28 @@
 [
   {
+    "id": "2026-12-05-video-ranking-vertical-carousel-and-device-state",
+    "date": "2026-12-05",
+    "title": "Video ranking: device mute state, immersive counts, duration gates, vertical carousel",
+    "body": [
+      "Reading the video hydrators, filters, carousel selector, and Phoenix request builder at e19d150d shows four concrete video-ranking mechanics in the public codebase beyond the main Home timeline weights."
+    ],
+    "points": [
+      "Every Phoenix request's ClientContext includes viewer device and audio telemetry: video_muted, volume_level, audio_route, battery_level, is_charging, and brightness_level.",
+      "With EnableImmersiveEngagementCounts defaulting to true in e19d150d, ImmersivePostEngagementCountsHydrator and ImmersiveAuthorEngagementCountsHydrator run for every candidate with min_video_duration_ms > 0, hydrating 17 playback and immersive-surface counters (video_playback_start, 50%, 95%, and complete counts plus linger_lt3s through linger_5min_plus on the immersive surface) and writing them into phoenix_request_cache_side_effect.rs.",
+      "Two duration thresholds gate video scoring terms: MinVideoDurationMs defaults to 10,000 ms (10 seconds) for vqv_eligible, and CompletionMinVideoDurationMs defaults to 30,000 ms (30 seconds) for the completion multiplier on video_continuation. In the main Home feed defaults, VideoContinuationWeight is 0.005 while VideoOpenWeight, VqvWeight, PostVideoWeight, and CompletionWeight remain 0.0.",
+      "The Video Carousel pipeline (EnableVideoCarousel defaults to false; VideoCarouselPosition = 6) restricts selection strictly to single-media, non-reply vertical videos with video_aspect_ratio < 1.0 (MAX_VERTICAL_ASPECT_RATIO = 1.0), excluding square and landscape video. It deduplicates candidates by author, media ID, MD5 hash, semantic ID prefix, and 0.72 video-embedding cosine similarity, and configures its multiplicative value model with NotDwelledPowerExponent = -0.5, NotDwelledPowerOffset = 0.11, and VideoContinuationWeight = 0.018.",
+      "What cannot be known from the code: how strongly Phoenix's unpublished neural weights use video_muted or immersive playback counts, and which live experiments currently enable the Video Carousel or override zero-default video weights."
+    ],
+    "sources": [
+      { "label": "phoenix_request.rs", "path": "home-mixer/util/phoenix_request.rs", "sha": "e19d150d" },
+      { "label": "video_carousel.rs", "path": "home-mixer/util/video_carousel.rs", "sha": "e19d150d" },
+      { "label": "immersive_post_engagement_counts_hydrator.rs", "path": "home-mixer/candidate_hydrators/immersive_post_engagement_counts_hydrator.rs", "sha": "e19d150d" },
+      { "label": "phoenix_request_cache_side_effect.rs", "path": "home-mixer/side_effects/phoenix_request_cache_side_effect.rs", "sha": "e19d150d" },
+      { "label": "scoring.rs", "path": "xai-value-model/scoring.rs", "sha": "e19d150d" },
+      { "label": "param.rs", "path": "home-mixer/params/param.rs", "sha": "e19d150d" }
+    ]
+  },
+  {
     "id": "2026-12-05-vm-ranker-live-mirror",
     "date": "2026-12-05",
     "title": "Ranker settings file now mirrors live config defaults, showing five active features",

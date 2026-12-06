@@ -1,5 +1,29 @@
 [
   {
+    "id": "2026-12-05-vm-ranker-live-mirror",
+    "date": "2026-12-05",
+    "title": "Ranker settings file now mirrors live config defaults, showing five active features",
+    "body": [
+      "In the December 5 release (e19d150d), vm-ranker/params.rs gained the mirrored-config header (synced 2026-12-04T16:00:31Z) for the first time, replacing older code defaults with production defaults. Five ranker settings that previously read as off or 0.0 now show active defaults."
+    ],
+    "points": [
+      "UserDebiasEnabled is true (alpha 1.0, clip_logit 1.0) across eight heads: fav, reply, retweet, quote, click, share, share_copylink, and share_dm. In xai-user-debias/src/lib.rs, debiased_probability shifts each candidate's predicted logit by subtracting clamp(user_logit - global_logit, -1.0, 1.0), which lifts predicted engagement odds up to e^1 (~2.72x) for lower-propensity viewers and damps them down to e^-1 (~0.37x) for higher-propensity viewers.",
+      "ProfileVisitSecsWeight is 0.01 (previously 0.0 in code defaults). While ProfileClickWeight remains 0.0, scoring.rs multiplies predicted profile_click_score by predicted home_profile_visit_secs by 0.01.",
+      "VideoContinuationWeight is 0.005 (previously 0.0 in code defaults), scoring video_open_score * home_video_continuation_secs * 0.005. In the same release, xai-value-model/scoring.rs changed completion from a standalone term into a multiplier on video_continuation: (1.0 + weights.completion * completion), while CompletionWeight stays 0.0.",
+      "PostUnexploredIncludeOutOfNetwork is true (with PostUnexploredWeight at 0.015), extending the unexplored-post term to out-of-network candidates.",
+      "ComputeValueModel is true (confirming vm-ranker's value model defaults including ExcludeIneligibleEngagementHeads = true, EnableAuthorDiversity = true, and DppEnabled = true with DppWindowHalfDistance = 2.5 and DppWindowSidLambda = 0.5). NegativityDemotionEnabled and ContentDedupEnabled remain false.",
+      "In home-mixer/params/param.rs, EnableImmersiveEngagementCounts changed from false to true, and shadow traffic added Experiment7Fou:768 for followed-user lists.",
+      "What cannot be known from the code: mirrored config defaults can still be overridden by live experiments, and the trained neural weights of the user-debias model are not published."
+    ],
+    "sources": [
+      { "label": "vm-ranker/params.rs", "path": "vm-ranker/params.rs", "sha": "e19d150d" },
+      { "label": "debias.rs", "path": "vm-ranker/scoring/debias.rs", "sha": "e19d150d" },
+      { "label": "xai-user-debias/src/lib.rs", "path": "phoenix/crates/x-product/xai-user-debias/src/lib.rs", "sha": "e19d150d" },
+      { "label": "scoring.rs", "path": "xai-value-model/scoring.rs", "sha": "e19d150d" },
+      { "label": "home-mixer/params/param.rs", "path": "home-mixer/params/param.rs", "sha": "e19d150d" }
+    ]
+  },
+  {
     "id": "2026-12-05-simclusters-oon-filter-and-post-engagers",
     "date": "2026-12-05",
     "title": "How SimClusters matches posts, OON repost/reply drops, and shadow-tested engager lists",

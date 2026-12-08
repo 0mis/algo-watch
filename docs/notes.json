@@ -1,5 +1,74 @@
 [
   {
+    "id": "2026-12-08-reading-time-text-length-labels-and-reading-the-weights",
+    "date": "2026-12-08",
+    "title": "Reading time runs to 120 seconds; text length is a model input; weights are not counts",
+    "body": [
+      "Read on 8 Dec 2026 at commit c0101e4d (no newer release). These are parts of the published code this page had not covered. Each point names its file. The trained model and the production settings are not published, so this is what the code scores, not how a post will do."
+    ],
+    "points": [
+      "How to read the weights. A comment in the file says each weight multiplies the predicted probability of an action (or a continuous value such as watch time), and that \"the weights do not multiply raw engagement counts\". It calls reading the ratios as count equivalences a common misinterpretation (its example of an incorrect statement: that one report would cancel 468 likes), and says the baseline probability of a report is more than 1,000 times lower than that of a like, which is why it is weighted more. So a weight \"in likes\" compares two weights; it does not say that many likes cancel one such action.",
+      "Reading time: which prediction is switched on, and its scale. Four reading-time (DWELL_TIME) heads are defined. \"dwell-time-cread\", for every surface except the gallery page, has a scale of 120 seconds and a loss weight of 0.1 in the first settings block (0.1 in one of the two other blocks, 0.0 in the other). \"dwell-time-cread-immersive\", for the gallery page, has a scale of 240 seconds and the same weights. \"dwell-time-mae\", scale 30 seconds, and \"dwell-time-tweedie\", gallery page, scale 300 seconds, both have a loss weight of 0.0 in the first settings block. Values are clipped to the scale in phoenix/xrex/models/recsys_model.py (`jnp.clip(values, 0.0, config.norm_scale)`), whose class default for the scale is 30.0. So in the published training settings the feed's reading-time prediction runs from 0 to 120 seconds. Production settings are not published.",
+      "The text's length and line breaks are given to the model. For each candidate, and again for the post it quotes, home-mixer builds content features: has_video, max_video_duration_ms, media_count, weighted_text_len (length by X's weighted character rules, an outside link counting 23) and newline_count. The scoring code has no fixed multiplier for length or for line breaks; whatever effect they have comes through the model.",
+      "Labels for machine-written filler. When a post's score carries the label llm_slop_post, the rule act_add_llm_slop_post_label adds the post label RiskyHighVizReply with ttl_msec 2592000000 (30 days). In enforcement_user.yaml, llm_slop_user leads act_add_llm_slop_label to add the user label SpamHighRecall with ttl_msec 604800000 (7 days), skipped when the user already has it. What produces the two score labels was not found in the files read.",
+      "Two or more mentions send a post through a spam screen. MIN_MENTION_COUNT = 2. The handles mentioned in the text and the handles tagged on media are counted, and a post with fewer than two is left out of this screen. grox/flows/ptos/state.py names a label SpamMentionAbuse. What the screen decides after that was not read.",
+      "One post per conversation in a feed load. Among the scored candidates of one request the filter keeps one post per conversation id, the one with the highest score, and removes the others.",
+      "Replies and reposts from followed accounts can take the out-of-network factor. A switch, oon_rescore_in_network_replies_retweets (xai-value-model/weights.rs), makes `oon_applies` true for a reply or a repost from an account the viewer follows, so it is scaled by the out-of-network factor too. The file's own tests set the switch to true and the factor to 0.75. Its production value was not found in home-mixer/params/param.rs. NEGATIVE_SCORES_OFFSET is 0.001 (weights.rs)."
+    ],
+    "sources": [
+      {
+        "label": "scoring.rs",
+        "path": "xai-value-model/scoring.rs",
+        "sha": "c0101e4d"
+      },
+      {
+        "label": "xrecsys.py",
+        "path": "phoenix/xrex/configs/xrecsys.py",
+        "sha": "c0101e4d"
+      },
+      {
+        "label": "content_features.rs",
+        "path": "home-mixer/models/content_features.rs",
+        "sha": "c0101e4d"
+      },
+      {
+        "label": "enforcement_post.yaml",
+        "path": "abuse-enforcement-service/service-lib/rules/enforcement_post.yaml",
+        "sha": "c0101e4d"
+      },
+      {
+        "label": "task_filter.py",
+        "path": "grox/flows/ptos/task_filter.py",
+        "sha": "c0101e4d"
+      },
+      {
+        "label": "dedup_conversation_filter.rs",
+        "path": "home-mixer/filters/dedup_conversation_filter.rs",
+        "sha": "c0101e4d"
+      },
+      {
+        "label": "recsys_model.py",
+        "path": "phoenix/xrex/models/recsys_model.py",
+        "sha": "c0101e4d"
+      },
+      {
+        "label": "weights.rs",
+        "path": "xai-value-model/weights.rs",
+        "sha": "c0101e4d"
+      },
+      {
+        "label": "enforcement_user.yaml",
+        "path": "abuse-enforcement-service/service-lib/rules/enforcement_user.yaml",
+        "sha": "c0101e4d"
+      },
+      {
+        "label": "state.py",
+        "path": "grox/flows/ptos/state.py",
+        "sha": "c0101e4d"
+      }
+    ]
+  },
+  {
     "id": "2026-12-08-soft-nsfw-filter-on-critic-stage-added",
     "date": "2026-12-08",
     "title": "Dec 8: suggestive-content filter switched on; a critic rerank stage added, off",

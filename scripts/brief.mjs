@@ -47,7 +47,7 @@ export function brief(data, notes = []) {
   if (actions.length) {
     out.push(`## What each action is worth in the ranker (${ranker.file})`);
     out.push('');
-    out.push(`The number is the weight in X's code. In brackets, the same weight counted in likes (one like is ${like}). A minus pushes a post down. A weight of 0 is written in the code and does nothing today.`);
+    out.push(`The number is the weight in X's code. In brackets, the same weight divided by the weight of a like (one like is ${like}). Each weight multiplies a predicted chance, not a count, so the bracket compares weights; it does not mean that many likes cancel one such action (X's code says so in xai-value-model/scoring.rs). A minus pushes a post down. A weight of 0 is written in the code and does nothing today.`);
     out.push('');
     for (const p of [...actions].sort((a, b) => b.number - a.number)) {
       const likes = like && Math.abs(p.number - like) > 1e-9 ? ` (${num(p.number / like)} likes)` : '';

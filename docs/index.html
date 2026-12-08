@@ -173,7 +173,7 @@
     <div class="note">
       <ul>
         <li><b>A weight is not a count.</b> X multiplies each weight by its own guess of how likely one viewer is to take that action. A post is not handed 5 points per reply.</li>
-        <li><b>"In likes"</b> divides each weight by the weight of a like, so you can compare them.</li>
+        <li><b>"In likes"</b> divides each weight by the weight of a like, so you can compare them. Each weight multiplies a predicted chance, not a count: it does not mean that many likes cancel one report, as X's own code notes in xai-value-model/scoring.rs.</li>
         <li><b>These are the values in X's public code.</b> The file says it is mirrored from X's configuration and shows the time of its last sync. X can still run experiments that give some people different values.</li>
         <li><b>Two files are tracked.</b> One says it is mirrored from X's live configuration. The other is the ranker's own file, which holds defaults written in code. Where both have the same setting, the mirrored one is the better guide to what is live.</li>
         <li><b>Not everything is in these files.</b> Some switches live elsewhere in X's systems and are not public. A feature can be written and switched off.</li>

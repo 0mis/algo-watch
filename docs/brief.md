@@ -6,7 +6,7 @@ Newest release read: c0101e4d (2026-12-08 04:09 UTC). Settings last synced from 
 
 ## What each action is worth in the ranker (vm-ranker/params.rs)
 
-The number is the weight in X's code. In brackets, the same weight counted in likes (one like is 0.708). A minus pushes a post down. A weight of 0 is written in the code and does nothing today.
+The number is the weight in X's code. In brackets, the same weight divided by the weight of a like (one like is 0.708). Each weight multiplies a predicted chance, not a count, so the bracket compares weights; it does not mean that many likes cancel one such action (X's code says so in xai-value-model/scoring.rs). A minus pushes a post down. A weight of 0 is written in the code and does nothing today.
 
 - Copy link: 20.0 (28.25 likes). ShareViaCopyLinkWeight
 - Reply between mutuals (bonus): 15.0 (21.19 likes). BidirectionalFollowReplyWeightBoost
@@ -108,6 +108,13 @@ X's own words for what each one does.
 
 ## Notes from reading the code, newest first
 
+### 2026-12-08: Reading time runs to 120 seconds; text length is a model input; weights are not counts
+Read on 8 Dec 2026 at commit c0101e4d (no newer release). These are parts of the published code this page had not covered. Each point names its file. The trained model and the production settings are not published, so this is what the code scores, not how a post will do.
+- How to read the weights. A comment in the file says each weight multiplies the predicted probability of an action (or a continuous value such as watch time), and that "the weights do not multiply raw engagement counts". It calls reading the ratios as count equivalences a common misinterpretation (its example of an inc…
+- Reading time: which prediction is switched on, and its scale. Four reading-time (DWELL_TIME) heads are defined. "dwell-time-cread", for every surface except the gallery page, has a scale of 120 seconds and a loss weight of 0.1 in the first settings block (0.1 in one of the two other blocks, 0.0 in the other). "dwell-t…
+- The text's length and line breaks are given to the model. For each candidate, and again for the post it quotes, home-mixer builds content features: has_video, max_video_duration_ms, media_count, weighted_text_len (length by X's weighted character rules, an outside link counting 23) and newline_count. The scoring code…
+- (4 more points in the note)
+
 ### 2026-12-08: Dec 8: suggestive-content filter switched on; a critic rerank stage added, off
 One release, c0101e4d (2026-12-08 04:09 UTC), 183 files. Both settings files were synced again from production (last sync 2026-12-07T16:00:33Z). No action weight changed in either file.
 - Switched on: EnableNonNsfwConsumerSoftNsfwFilter (rust_home_mixer_enable_non_nsfw_consumer_soft_nsfw_filter) went from false to true in home-mixer/params/param.rs.
@@ -129,14 +136,8 @@ Reading the video hydrators, filters, carousel selector, and Phoenix request bui
 - Two duration thresholds gate video scoring terms: MinVideoDurationMs defaults to 10,000 ms (10 seconds) for vqv_eligible, and CompletionMinVideoDurationMs defaults to 30,000 ms (30 seconds) for the completion multiplier on video_continuation. In the main Home feed defaults, VideoContinuationWeight is 0.005 while Video…
 - (2 more points in the note)
 
-### 2026-12-05: Ranker settings file now mirrors live config defaults, showing five active features
-In the December 5 release (e19d150d), vm-ranker/params.rs gained the mirrored-config header (synced 2026-12-04T16:00:31Z) for the first time, replacing older code defaults with production defaults. Five ranker settings that previously read as off or 0.0 now show active defaults.
-- UserDebiasEnabled is true (alpha 1.0, clip_logit 1.0) across eight heads: fav, reply, retweet, quote, click, share, share_copylink, and share_dm. In xai-user-debias/src/lib.rs, debiased_probability shifts each candidate's predicted logit by subtracting clamp(user_logit - global_logit, -1.0, 1.0), which lifts predicted…
-- ProfileVisitSecsWeight is 0.01 (previously 0.0 in code defaults). While ProfileClickWeight remains 0.0, scoring.rs multiplies predicted profile_click_score by predicted home_profile_visit_secs by 0.01.
-- VideoContinuationWeight is 0.005 (previously 0.0 in code defaults), scoring video_open_score * home_video_continuation_secs * 0.005. In the same release, xai-value-model/scoring.rs changed completion from a standalone term into a multiplier on video_continuation: (1.0 + weights.completion * completion), while Completi…
-- (4 more points in the note)
-
 Older notes, by title:
+- 2026-12-05: Ranker settings file now mirrors live config defaults, showing five active features
 - 2026-12-05: How SimClusters matches posts, OON repost/reply drops, and shadow-tested engager lists
 - 2026-12-05: Cold-start Thompson sampling, author-repeat decay and fair-share trimming
 - 2026-12-05: Dwell buckets and author-level counts are sent to the ranker

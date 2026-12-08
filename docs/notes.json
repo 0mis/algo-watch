@@ -1,5 +1,60 @@
 [
   {
+    "id": "2026-12-08-soft-nsfw-filter-on-critic-stage-added",
+    "date": "2026-12-08",
+    "title": "Dec 8: suggestive-content filter switched on; a critic rerank stage added, off",
+    "body": [
+      "One release, c0101e4d (2026-12-08 04:09 UTC), 183 files. Both settings files were synced again from production (last sync 2026-12-07T16:00:33Z). No action weight changed in either file."
+    ],
+    "points": [
+      "Switched on: EnableNonNsfwConsumerSoftNsfwFilter (rust_home_mixer_enable_non_nsfw_consumer_soft_nsfw_filter) went from false to true in home-mixer/params/param.rs.",
+      "What that filter does, as written in home-mixer/filters/non_nsfw_consumer_soft_nsfw_filter.rs: on a For You request that is not a topic request, for a viewer whose NSFW consumption level is not SOME_CONSUMER or HEAVY_CONSUMER, it drops every candidate that is out of network and carries the SOFT_NSFW label. Posts from accounts the viewer follows are kept.",
+      "The label report gained an entry for SOFT_NSFW (under-the-hood/strato/lib/underTheHoodLabels.strato). X's own words: about, \"Post detected by automated systems as one that may contain sexually suggestive content.\"; effect, \"Post hidden from recommendations to non-followers for new accounts with limited activity.\" That effect text matches the older new-user filter, whose switch (EnableNewUserSoftNsfwFilter) is still false. The filter switched on in this release reaches more viewers than the text says: everyone not marked as a some or heavy consumer.",
+      "Switched on: EnableOrganicSameAuthorAdFilter went from false to true. home-mixer/filters/organic_same_author_ad_filter.rs drops an ad when its author is also the author, the reposted author or an ancestor author of a post in the same response. Posts are untouched.",
+      "New and off: a \"critic\" stage in the ranker. vm-ranker/params.rs gained CriticWeight 0.0 and CriticPoolTopK 200. In vm-ranker/scoring/critic.rs, with a weight other than zero, the top CriticPoolTopK candidates with a positive score that carry a critic_value in their experiment payload get a new score: s + weight x sd(scores) x (v - mean(v)) / sd(v), with a floor of 0.000001. vm-ranker/scoring/mod.rs calls it after negativity demotion and content dedup and before the similarity rerank. At weight 0.0 the function returns at once, so it changes nothing today.",
+      "Also new and off in home-mixer/params/param.rs: EnableCachedCritic false, CachedCriticTopK 300, VideoCarouselTapperFatigueMinutes 0. EnableVideoCarousel is still false.",
+      "Still off at this commit: negativity demotion (NegativityDemotionEnabled false in vm-ranker/params.rs, VMRankerNegativityDemotionEnabled false in home-mixer/params/param.rs) and content dedup (ContentDedupEnabled false).",
+      "What cannot be known from the code: how a post gets the SOFT_NSFW label, what produces critic_value and what it measures, and whether a live experiment overrides any of these mirrored defaults."
+    ],
+    "sources": [
+      {
+        "label": "home-mixer/params/param.rs",
+        "path": "home-mixer/params/param.rs",
+        "sha": "c0101e4d"
+      },
+      {
+        "label": "non_nsfw_consumer_soft_nsfw_filter.rs",
+        "path": "home-mixer/filters/non_nsfw_consumer_soft_nsfw_filter.rs",
+        "sha": "c0101e4d"
+      },
+      {
+        "label": "underTheHoodLabels.strato",
+        "path": "under-the-hood/strato/lib/underTheHoodLabels.strato",
+        "sha": "c0101e4d"
+      },
+      {
+        "label": "organic_same_author_ad_filter.rs",
+        "path": "home-mixer/filters/organic_same_author_ad_filter.rs",
+        "sha": "c0101e4d"
+      },
+      {
+        "label": "vm-ranker/params.rs",
+        "path": "vm-ranker/params.rs",
+        "sha": "c0101e4d"
+      },
+      {
+        "label": "critic.rs",
+        "path": "vm-ranker/scoring/critic.rs",
+        "sha": "c0101e4d"
+      },
+      {
+        "label": "vm-ranker/scoring/mod.rs",
+        "path": "vm-ranker/scoring/mod.rs",
+        "sha": "c0101e4d"
+      }
+    ]
+  },
+  {
     "id": "2026-12-05-debias-is-one-shift-per-viewer",
     "date": "2026-12-05",
     "title": "User debias: one shift per viewer and head, the same for every post",

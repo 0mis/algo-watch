@@ -29,6 +29,7 @@ No account, no tracking, no cookies. It is a static page. It never touches X's w
 3. It compares each release with the one before and records what was added, removed or changed.
 4. It reads X's label descriptions from `under-the-hood/strato/lib/underTheHoodLabels.strato`.
 5. It writes everything to `docs/data.json`. The page in `docs/index.html` shows it, together with the notes in `docs/notes.json`.
+6. `scripts/brief.mjs` writes the same facts as one page of plain text, [`docs/brief.md`](docs/brief.md): the newest release, what each action is worth, the latest changes, the labels and the newest notes. It is for programs and AI models that want to read the tracker without loading the page. It is published at `https://0mis.github.io/algo-watch/brief.md`.
 
 A GitHub Action runs those steps every 3 hours and publishes the page. If X's code has not changed, nothing is rewritten. GitHub sometimes runs scheduled jobs late or skips one, so a release can take a few hours to appear.
 

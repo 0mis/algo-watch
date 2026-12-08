@@ -30,15 +30,17 @@ jobs:
         run: node scripts/build.mjs
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-      - name: Save the data if X's code changed
+      - name: Write the one-page brief
+        run: node scripts/brief.mjs
+      - name: Save the data and the brief if X's code changed
         run: |
-          if git diff --quiet -- docs/data.json; then
+          if [ -z "$(git status --porcelain -- docs/data.json docs/brief.md)" ]; then
             echo "No change in X's code."
             exit 0
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add docs/data.json
+          git add docs/data.json docs/brief.md
           git commit -m "Update data from xai-org/x-algorithm"
           git push
       - uses: actions/configure-pages@v6

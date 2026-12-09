@@ -2,7 +2,7 @@
 
 What the ranking code X publishes at github.com/xai-org/x-algorithm says right now. A script made this page from that code and from notes that each name their source file. It is something to read and check, not a set of instructions.
 
-Newest release read: c0101e4d (2026-12-08 04:09 UTC). Settings last synced from X's production: 2026-12-07 16:00 UTC. Releases read since 2026-08-13: 73.
+Newest release read: b69f594d (2026-12-09 08:11 UTC). Settings last synced from X's production: 2026-12-09 00:49 UTC. Releases read since 2026-08-13: 74.
 
 ## What each action is worth in the ranker (vm-ranker/params.rs)
 
@@ -47,6 +47,15 @@ The number is the weight in X's code. In brackets, the same weight divided by th
 
 ## The newest releases that changed a setting
 
+### 2026-12-09 08:11 UTC, commit b69f594d
+- ShadowTrafficPhoenixClusterRates: changed from vec![ "Experiment12Fou:0.3".to_string(), "Experiment18Fou:0… to vec![ "Experiment12Fou:0.3".to_string(), "Experiment18Fou:0… (home-mixer/params/param.rs)
+- EnableNonNsfwConsumerSoftNsfwFilter: changed from true to false (home-mixer/params/param.rs)
+- AdsUserStateFirstAdAfterPosts: added at vec![] (home-mixer/params/param.rs)
+- AdsTopFirstAdAfterPosts: added at 0 (home-mixer/params/param.rs)
+- AdsLaterKeepPct: added at 100 (home-mixer/params/param.rs)
+- VideoCarouselBackoffScheduleMinutes: added at vec![] (home-mixer/params/param.rs)
+- rust_home_mixer_video_carousel_backoff_views_since_ms: removed (was 0) (home-mixer/params/param.rs)
+
 ### 2026-12-08 04:09 UTC, commit c0101e4d
 - EnableCachedCritic: added at false (home-mixer/params/param.rs)
 - CachedCriticTopK: added at 300 (home-mixer/params/param.rs)
@@ -62,21 +71,12 @@ The number is the weight in X's code. In brackets, the same weight divided by th
 - EnableOrganicSameAuthorAdFilter: added at false (home-mixer/params/param.rs)
 - VideoCarouselBackoffIgnoredCount: added at 0 (home-mixer/params/param.rs)
 - VideoCarouselBackoffMinutes: added at 240 (home-mixer/params/param.rs)
-- VideoCarouselBackoffViewsSinceMs: added at 0 (home-mixer/params/param.rs)
+- rust_home_mixer_video_carousel_backoff_views_since_ms: added at 0 (home-mixer/params/param.rs)
 - FavoriteWeight: changed from 0.5 to 0.708 (vm-ranker/params.rs)
 - VideoOpenWeight: changed from 0.07 to 0.0 (vm-ranker/params.rs)
 - ClickWeight: changed from 0.3 to 0.274 (vm-ranker/params.rs)
 - ShareWeight: changed from 2.0 to 2.118 (vm-ranker/params.rs)
 - and 15 more in this release
-
-### 2026-12-04 05:55 UTC, commit e7afa63d
-- ShadowTrafficPhoenixClusterRates: changed from vec![ "Experiment12Fou:0.3".to_string(), "Experiment18Fou:0… to vec![ "Experiment12Fou:0.3".to_string(), "Experiment18Fou:0… (home-mixer/params/param.rs)
-- ShadowTrafficPhoenixClusterFollowedUsersSizes: added at vec![] (home-mixer/params/param.rs)
-- UserActionsClusterId: changed from "Fou" to "" (home-mixer/params/param.rs)
-- PhoenixRankerFollowedUsersSize: added at 0 (home-mixer/params/param.rs)
-- EnableNonNsfwConsumerSoftNsfwFilter: added at false (home-mixer/params/param.rs)
-- rust_home_mixer_use_xds_for_uas: removed (was true) (home-mixer/params/param.rs)
-- ExcludeIneligibleEngagementHeads: changed from false to true (vm-ranker/params.rs)
 
 ## Labels that limit a post (under-the-hood/strato/lib/underTheHoodLabels.strato)
 

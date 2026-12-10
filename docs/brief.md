@@ -102,6 +102,13 @@ X's own words for what each one does.
 
 ## Notes from reading the code, newest first
 
+### 2026-12-10: Dec 9 and 10: posts that repeat a post or its media are dropped; suggestive filter off
+Read on 10 Dec 2026 at commits b69f594d (9 Dec) and 26cc4357 (10 Dec, the newest). Each point names its file. The trained model and the values X runs with in production are not all published, so this says what the code does, not how a post will do.
+- Duplicates are now dropped (26cc4357). ContentDedupEnabled in vm-ranker/params.rs went from false to true, and VMRankerSendContentDedupInputs in home-mixer/params/param.rs went from false to true. ContentDedupUseMd5 stays true.
+- What the dedup does (vm-ranker/scoring/content_dedup.rs). Within one ranking request it walks the candidates from the highest score down. A candidate is dropped, its score set to none so it is not served, when a higher-scored candidate already kept has the same original post (a repost and the post it reposts), the sam…
+- The suggestive-content filter is off again (b69f594d). EnableNonNsfwConsumerSoftNsfwFilter in home-mixer/params/param.rs went from true back to false, one day after it was switched on at c0101e4d.
+- (4 more points in the note)
+
 ### 2026-12-08: Reading time runs to 120 seconds; text length is a model input; weights are not counts
 Read on 8 Dec 2026 at commit c0101e4d (no newer release). These are parts of the published code this page had not covered. Each point names its file. The trained model and the production settings are not published, so this is what the code scores, not how a post will do.
 - How to read the weights. A comment in the file says each weight multiplies the predicted probability of an action (or a continuous value such as watch time), and that "the weights do not multiply raw engagement counts". It calls reading the ratios as count equivalences a common misinterpretation (its example of an inc…
@@ -123,14 +130,8 @@ Two readings of the December 5 release (e19d150d) that are easy to overstate. Bo
 - It does not, by itself, make an engagement from a selective viewer worth more to the author. The shift is applied to predictions before ranking, not to engagements after they happen.
 - (2 more points in the note)
 
-### 2026-12-05: Video ranking: device mute state, immersive counts, duration gates, vertical carousel
-Reading the video hydrators, filters, carousel selector, and Phoenix request builder at e19d150d shows four concrete video-ranking mechanics in the public codebase beyond the main Home timeline weights.
-- Every Phoenix request's ClientContext includes viewer device and audio telemetry: video_muted, volume_level, audio_route, battery_level, is_charging, and brightness_level.
-- With EnableImmersiveEngagementCounts defaulting to true in e19d150d, ImmersivePostEngagementCountsHydrator and ImmersiveAuthorEngagementCountsHydrator run for every candidate with min_video_duration_ms > 0, hydrating 17 playback and immersive-surface counters (video_playback_start, 50%, 95%, and complete counts plus l…
-- Two duration thresholds gate video scoring terms: MinVideoDurationMs defaults to 10,000 ms (10 seconds) for vqv_eligible, and CompletionMinVideoDurationMs defaults to 30,000 ms (30 seconds) for the completion multiplier on video_continuation. In the main Home feed defaults, VideoContinuationWeight is 0.005 while Video…
-- (2 more points in the note)
-
 Older notes, by title:
+- 2026-12-05: Video ranking: device mute state, immersive counts, duration gates, vertical carousel
 - 2026-12-05: Ranker settings file now mirrors live config defaults, showing five active features
 - 2026-12-05: How SimClusters matches posts, OON repost/reply drops, and shadow-tested engager lists
 - 2026-12-05: Cold-start Thompson sampling, author-repeat decay and fair-share trimming

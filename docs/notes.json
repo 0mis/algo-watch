@@ -1,5 +1,79 @@
 [
   {
+    "id": "2026-12-10-content-dedup-on-suggestive-filter-off-followed-posts-48h",
+    "date": "2026-12-10",
+    "title": "Dec 9 and 10: posts that repeat a post or its media are dropped; suggestive filter off",
+    "body": [
+      "Read on 10 Dec 2026 at commits b69f594d (9 Dec) and 26cc4357 (10 Dec, the newest). Each point names its file. The trained model and the values X runs with in production are not all published, so this says what the code does, not how a post will do."
+    ],
+    "points": [
+      "Duplicates are now dropped (26cc4357). ContentDedupEnabled in vm-ranker/params.rs went from false to true, and VMRankerSendContentDedupInputs in home-mixer/params/param.rs went from false to true. ContentDedupUseMd5 stays true.",
+      "What the dedup does (vm-ranker/scoring/content_dedup.rs). Within one ranking request it walks the candidates from the highest score down. A candidate is dropped, its score set to none so it is not served, when a higher-scored candidate already kept has the same original post (a repost and the post it reposts), the same quoted post, or the same post its media came from; or the same media id; or, with ContentDedupUseMd5 on, the same media MD5 hash. Whichever scores higher is kept, the original or the copy. It runs after the negativity demotion and before the critic and the DPP diversity step (vm-ranker/scoring/mod.rs). Which bytes the MD5 is taken over is not in the published code.",
+      "The suggestive-content filter is off again (b69f594d). EnableNonNsfwConsumerSoftNsfwFilter in home-mixer/params/param.rs went from true back to false, one day after it was switched on at c0101e4d.",
+      "Posts from accounts you follow: a 48-hour default (b69f594d). In thunder/posts/post_store.rs the read now stops at posts older than the store's retention time; before, the age was checked only when a post was stored. The default in thunder/args.rs is post_retention_seconds 172800 (48 hours); the value X runs with is not published. A post stamped with the current second is no longer dropped when it is stored (5 seconds of clock skew are allowed), and thunder/thunder_service.rs now removes repeated accounts from the followed list before cutting it to its maximum size.",
+      "Report counts (b69f594d). home-mixer/candidate_hydrators/engagement_counts_hydrator.rs now fills the post's report_count from server_report_count.",
+      "Account age (b69f594d). The ranker's author record gains accountAgeSecs (phoenix/crates/serving/xai-recsys-proto/proto/recsys.proto), and home-mixer/models/candidate.rs sends it empty (None) for now.",
+      "Video carousel, still off (26cc4357). VideoCarouselSeeLessOftenHideHours went from 72 to 720 and VideoCarouselEmbeddingDedupeThreshold from 0.72 to 0.75; EnableVideoCarousel stays false. Three ad-placement settings were also added (b69f594d): AdsTopFirstAdAfterPosts 0, AdsLaterKeepPct 100 and AdsUserStateFirstAdAfterPosts as an empty list."
+    ],
+    "sources": [
+      {
+        "label": "content_dedup.rs",
+        "path": "vm-ranker/scoring/content_dedup.rs",
+        "sha": "26cc4357"
+      },
+      {
+        "label": "vm-ranker params.rs",
+        "path": "vm-ranker/params.rs",
+        "sha": "26cc4357"
+      },
+      {
+        "label": "param.rs (Dec 10)",
+        "path": "home-mixer/params/param.rs",
+        "sha": "26cc4357"
+      },
+      {
+        "label": "scoring/mod.rs",
+        "path": "vm-ranker/scoring/mod.rs",
+        "sha": "26cc4357"
+      },
+      {
+        "label": "param.rs (Dec 9)",
+        "path": "home-mixer/params/param.rs",
+        "sha": "b69f594d"
+      },
+      {
+        "label": "post_store.rs",
+        "path": "thunder/posts/post_store.rs",
+        "sha": "b69f594d"
+      },
+      {
+        "label": "args.rs",
+        "path": "thunder/args.rs",
+        "sha": "b69f594d"
+      },
+      {
+        "label": "thunder_service.rs",
+        "path": "thunder/thunder_service.rs",
+        "sha": "b69f594d"
+      },
+      {
+        "label": "engagement_counts_hydrator.rs",
+        "path": "home-mixer/candidate_hydrators/engagement_counts_hydrator.rs",
+        "sha": "b69f594d"
+      },
+      {
+        "label": "recsys.proto",
+        "path": "phoenix/crates/serving/xai-recsys-proto/proto/recsys.proto",
+        "sha": "b69f594d"
+      },
+      {
+        "label": "candidate.rs",
+        "path": "home-mixer/models/candidate.rs",
+        "sha": "b69f594d"
+      }
+    ]
+  },
+  {
     "id": "2026-12-08-reading-time-text-length-labels-and-reading-the-weights",
     "date": "2026-12-08",
     "title": "Reading time runs to 120 seconds; text length is a model input; weights are not counts",

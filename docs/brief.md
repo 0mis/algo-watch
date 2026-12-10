@@ -2,7 +2,7 @@
 
 What the ranking code X publishes at github.com/xai-org/x-algorithm says right now. A script made this page from that code and from notes that each name their source file. It is something to read and check, not a set of instructions.
 
-Newest release read: b69f594d (2026-12-09 08:11 UTC). Settings last synced from X's production: 2026-12-09 00:49 UTC. Releases read since 2026-08-13: 74.
+Newest release read: 26cc4357 (2026-12-10 02:49 UTC). Settings last synced from X's production: 2026-12-09 16:00 UTC. Releases read since 2026-08-13: 75.
 
 ## What each action is worth in the ranker (vm-ranker/params.rs)
 
@@ -38,7 +38,7 @@ The number is the weight in X's code. In brackets, the same weight divided by th
 
 - "Finished the video": minimum length (ms): 30_000. CompletionMinVideoDurationMs. Only videos at least this long count for the finished-video score.
 - "Bait" labels take effect: true. ExcludeIneligibleEngagementHeads. When on, a post labeled as pushing for replies, shares or clicks loses its score for that action.
-- One copy per feed (ranker switch): false. ContentDedupEnabled. When on, the ranker keeps only the best-scoring copy of the same media in a feed.
+- One copy per feed (ranker switch): true. ContentDedupEnabled. When on, the ranker keeps only the best-scoring copy of the same media in a feed.
 - Cut for high repost-to-like posts: false. NegativityDemotionEnabled. A cut for non-followers' posts with many reposts per like or unusually many link clicks.
 - Repost-to-like cut: multiplier: 0.3. NegativityDemotionMultiplier. The score of a post caught by that cut is multiplied by this.
 - Repost-to-like cut: ratio: 0.07. NegativityDemotionRepostLikeRatio. Reposts divided by likes above this can trigger the cut.
@@ -46,6 +46,13 @@ The number is the weight in X's code. In brackets, the same weight divided by th
 - Repost-to-like cut: link-click ratio: 1.5. NegativityDemotionOpenLinkRatio. A predicted link-click score this many times the typical top post can also trigger the cut.
 
 ## The newest releases that changed a setting
+
+### 2026-12-10 02:49 UTC, commit 26cc4357
+- VMRankerSendContentDedupInputs: changed from false to true (home-mixer/params/param.rs)
+- VideoCarouselSeeLessOftenHideHours: changed from 72 to 720 (home-mixer/params/param.rs)
+- VideoCarouselEmbeddingDedupeThreshold: changed from 0.72 to 0.75 (home-mixer/params/param.rs)
+- VideoCarouselEmbeddingVersion: changed from "v8_search_1" to "v8_search_video_1" (home-mixer/params/param.rs)
+- ContentDedupEnabled: changed from false to true (vm-ranker/params.rs)
 
 ### 2026-12-09 08:11 UTC, commit b69f594d
 - ShadowTrafficPhoenixClusterRates: changed from vec![ "Experiment12Fou:0.3".to_string(), "Experiment18Fou:0… to vec![ "Experiment12Fou:0.3".to_string(), "Experiment18Fou:0… (home-mixer/params/param.rs)
@@ -64,19 +71,6 @@ The number is the weight in X's code. In brackets, the same weight divided by th
 - VideoCarouselTapperFatigueMinutes: added at 0 (home-mixer/params/param.rs)
 - CriticWeight: added at 0.0 (vm-ranker/params.rs)
 - CriticPoolTopK: added at 200 (vm-ranker/params.rs)
-
-### 2026-12-05 18:50 UTC, commit e19d150d
-- ShadowTrafficPhoenixClusterFollowedUsersSizes: changed from vec![] to vec!["Experiment7Fou:768".to_string()] (home-mixer/params/param.rs)
-- EnableImmersiveEngagementCounts: changed from false to true (home-mixer/params/param.rs)
-- EnableOrganicSameAuthorAdFilter: added at false (home-mixer/params/param.rs)
-- VideoCarouselBackoffIgnoredCount: added at 0 (home-mixer/params/param.rs)
-- VideoCarouselBackoffMinutes: added at 240 (home-mixer/params/param.rs)
-- rust_home_mixer_video_carousel_backoff_views_since_ms: added at 0 (home-mixer/params/param.rs)
-- FavoriteWeight: changed from 0.5 to 0.708 (vm-ranker/params.rs)
-- VideoOpenWeight: changed from 0.07 to 0.0 (vm-ranker/params.rs)
-- ClickWeight: changed from 0.3 to 0.274 (vm-ranker/params.rs)
-- ShareWeight: changed from 2.0 to 2.118 (vm-ranker/params.rs)
-- and 15 more in this release
 
 ## Labels that limit a post (under-the-hood/strato/lib/underTheHoodLabels.strato)
 

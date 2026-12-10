@@ -102,6 +102,13 @@ X's own words for what each one does.
 
 ## Notes from reading the code, newest first
 
+### 2026-12-10: Saves are predicted but carry no weight in the ranker's score
+Read on 10 Dec 2026 at commit 26cc4357, the newest. Each point names its file. The weights below are the defaults mirrored in the published params file (its header says it was last synced on 9 Dec 2026). The values X runs with in production, and the trained model's own weights, are not published, so this says what the code does, not how a post will do.
+- The score is a weighted sum of predicted actions (vm-ranker/scoring/value_model.rs, weights_from_params). Its terms are likes, replies, reposts, photo expands, video opens, clicks, link opens, profile clicks, video quality views, shares (also by DM and by copied link), dwell, quotes, clicks and video views on a quoted…
+- The predictions the value model reads (head_predictions in value_model.rs) include no bookmark prediction either; the word does not appear in that file.
+- Bookmarks are predicted elsewhere. The user-debias step (vm-ranker/scoring/debias.rs) lists "bookmark" among its default heads, next to fav, reply, quote, retweet, dwelled, not_dwelled, vqv, photo_expand, click, profile_click, share, open_link and video_open. With no bookmark term in the weighted sum, that prediction…
+- (2 more points in the note)
+
 ### 2026-12-10: Dec 9 and 10: posts that repeat a post or its media are dropped; suggestive filter off
 Read on 10 Dec 2026 at commits b69f594d (9 Dec) and 26cc4357 (10 Dec, the newest). Each point names its file. The trained model and the values X runs with in production are not all published, so this says what the code does, not how a post will do.
 - Duplicates are now dropped (26cc4357). ContentDedupEnabled in vm-ranker/params.rs went from false to true, and VMRankerSendContentDedupInputs in home-mixer/params/param.rs went from false to true. ContentDedupUseMd5 stays true.
@@ -123,14 +130,8 @@ One release, c0101e4d (2026-12-08 04:09 UTC), 183 files. Both settings files wer
 - The label report gained an entry for SOFT_NSFW (under-the-hood/strato/lib/underTheHoodLabels.strato). X's own words: about, "Post detected by automated systems as one that may contain sexually suggestive content."; effect, "Post hidden from recommendations to non-followers for new accounts with limited activity." That…
 - (5 more points in the note)
 
-### 2026-12-05: User debias: one shift per viewer and head, the same for every post
-Two readings of the December 5 release (e19d150d) that are easy to overstate. Both follow from the code as written.
-- The user-debias shift is computed once per feed request. Recentering::for_request in vm-ranker/scoring/debias.rs runs the debias model once on the viewer's history and keeps one user_logit and one global_logit per head; apply then uses those same two numbers for every candidate in that request.
-- So, for one viewer, every post's predicted probability on a head is moved by the same amount in logit terms (at most 1.0, ClipLogit = 1.0). That keeps the order of posts within that head. What it changes is how the eight heads weigh against each other in that viewer's score: for a viewer who likes far more than averag…
-- It does not, by itself, make an engagement from a selective viewer worth more to the author. The shift is applied to predictions before ranking, not to engagements after they happen.
-- (2 more points in the note)
-
 Older notes, by title:
+- 2026-12-05: User debias: one shift per viewer and head, the same for every post
 - 2026-12-05: Video ranking: device mute state, immersive counts, duration gates, vertical carousel
 - 2026-12-05: Ranker settings file now mirrors live config defaults, showing five active features
 - 2026-12-05: How SimClusters matches posts, OON repost/reply drops, and shadow-tested engager lists

@@ -1,5 +1,37 @@
 [
   {
+    "id": "2026-12-10-bookmarks-predicted-not-weighted",
+    "date": "2026-12-10",
+    "title": "Saves are predicted but carry no weight in the ranker's score",
+    "body": [
+      "Read on 10 Dec 2026 at commit 26cc4357, the newest. Each point names its file. The weights below are the defaults mirrored in the published params file (its header says it was last synced on 9 Dec 2026). The values X runs with in production, and the trained model's own weights, are not published, so this says what the code does, not how a post will do."
+    ],
+    "points": [
+      "The score is a weighted sum of predicted actions (vm-ranker/scoring/value_model.rs, weights_from_params). Its terms are likes, replies, reposts, photo expands, video opens, clicks, link opens, profile clicks, video quality views, shares (also by DM and by copied link), dwell, quotes, clicks and video views on a quoted post, following the author, a bonus for unexplored posts, a weight for video posts, Grok analyze, video completion, not interested, block, mute, report, not dwelled, dwell times, video continuation and profile visit time. Bookmarks are not among them, and vm-ranker/params.rs has no bookmark weight.",
+      "The predictions the value model reads (head_predictions in value_model.rs) include no bookmark prediction either; the word does not appear in that file.",
+      "Bookmarks are predicted elsewhere. The user-debias step (vm-ranker/scoring/debias.rs) lists \"bookmark\" among its default heads, next to fav, reply, quote, retweet, dwelled, not_dwelled, vqv, photo_expand, click, profile_click, share, open_link and video_open. With no bookmark term in the weighted sum, that prediction does not change the score in the published code.",
+      "For comparison, the published defaults (vm-ranker/params.rs): like 0.708, reply 5.0, repost 1.0, quote 5.0, share 2.118, share by DM 5.0, share by copied link 20.0, click 0.274, link open 0.2, photo expand 0.05, dwell 0.05; profile click, video open and video quality view 0.0.",
+      "What cannot be known from the code: whether production sets a bookmark weight through a feature switch that is not mirrored here, and how the trained model uses bookmark counts, which are sent to it as an input (TweetInfo carries them, as an earlier note on this page says)."
+    ],
+    "sources": [
+      {
+        "label": "value_model.rs",
+        "path": "vm-ranker/scoring/value_model.rs",
+        "sha": "26cc4357"
+      },
+      {
+        "label": "vm-ranker params.rs",
+        "path": "vm-ranker/params.rs",
+        "sha": "26cc4357"
+      },
+      {
+        "label": "debias.rs",
+        "path": "vm-ranker/scoring/debias.rs",
+        "sha": "26cc4357"
+      }
+    ]
+  },
+  {
     "id": "2026-12-10-content-dedup-on-suggestive-filter-off-followed-posts-48h",
     "date": "2026-12-10",
     "title": "Dec 9 and 10: posts that repeat a post or its media are dropped; suggestive filter off",

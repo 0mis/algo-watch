@@ -2,7 +2,7 @@
 
 What the ranking code X publishes at github.com/xai-org/x-algorithm says right now. A script made this page from that code and from notes that each name their source file. It is something to read and check, not a set of instructions.
 
-Newest release read: 26cc4357 (2026-12-10 02:49 UTC). Settings last synced from X's production: 2026-12-09 16:00 UTC. Releases read since 2026-08-13: 75.
+Newest release read: 0045f531 (2026-12-11 01:55 UTC). Settings last synced from X's production: 2026-12-10 16:00 UTC. Releases read since 2026-08-13: 76.
 
 ## What each action is worth in the ranker (vm-ranker/params.rs)
 
@@ -47,6 +47,9 @@ The number is the weight in X's code. In brackets, the same weight divided by th
 
 ## The newest releases that changed a setting
 
+### 2026-12-11 01:55 UTC, commit 0045f531
+- RescoreCachedPostsOnExplicitRefresh: added at false (home-mixer/params/param.rs)
+
 ### 2026-12-10 02:49 UTC, commit 26cc4357
 - VMRankerSendContentDedupInputs: changed from false to true (home-mixer/params/param.rs)
 - VideoCarouselSeeLessOftenHideHours: changed from 72 to 720 (home-mixer/params/param.rs)
@@ -62,15 +65,6 @@ The number is the weight in X's code. In brackets, the same weight divided by th
 - AdsLaterKeepPct: added at 100 (home-mixer/params/param.rs)
 - VideoCarouselBackoffScheduleMinutes: added at vec![] (home-mixer/params/param.rs)
 - rust_home_mixer_video_carousel_backoff_views_since_ms: removed (was 0) (home-mixer/params/param.rs)
-
-### 2026-12-08 04:09 UTC, commit c0101e4d
-- EnableCachedCritic: added at false (home-mixer/params/param.rs)
-- CachedCriticTopK: added at 300 (home-mixer/params/param.rs)
-- EnableNonNsfwConsumerSoftNsfwFilter: changed from false to true (home-mixer/params/param.rs)
-- EnableOrganicSameAuthorAdFilter: changed from false to true (home-mixer/params/param.rs)
-- VideoCarouselTapperFatigueMinutes: added at 0 (home-mixer/params/param.rs)
-- CriticWeight: added at 0.0 (vm-ranker/params.rs)
-- CriticPoolTopK: added at 200 (vm-ranker/params.rs)
 
 ## Labels that limit a post (under-the-hood/strato/lib/underTheHoodLabels.strato)
 

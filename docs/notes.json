@@ -1,5 +1,64 @@
 [
   {
+    "id": "2026-12-11-rescore-cached-posts-on-refresh-media-ownership",
+    "date": "2026-12-11",
+    "title": "Dec 11: option to rescore cached posts on refresh (off); media ownership fields added",
+    "body": [
+      "Read on 11 Dec 2026 at commit 0045f531 (11 Dec, the newest). Each point names its file. The trained model and the values X runs with in production are not all published, so this says what the code does, not how a post will do."
+    ],
+    "points": [
+      "Option to rescore cached posts on refresh, off by default (0045f531). In home-mixer/params/param.rs, RescoreCachedPostsOnExplicitRefresh (rust_home_mixer_rescore_cached_posts_on_explicit_refresh) was added at false (not present before). The value X runs with in production is not published. When enabled on a pull-to-refresh or manual refresh, home-mixer/query_hydrators/cached_posts_query_hydrator.rs skips the cached critic and clears each cached post's saved weighted_score. It also marks the request to rescore cached posts in home-mixer/models/query.rs. Because of that flag, home-mixer/scorers/phoenix_scorer.rs, home-mixer/scorers/vm_ranker.rs, home-mixer/scorers/vm_ranker_request.rs, and home-mixer/candidate_hydrators/post_engagers_hydrator.rs score those cached posts again instead of reusing their saved scores.",
+      "Media ownership fields added to Grox data loaders (0045f531). In grox/core/data_loaders/data_types.py and grox/core/data_loaders/post_mapper.py, Image and Video records now carry an optional ownershipInfo field with a userId and a tweetId. No ranking, filtering, or labelling rule in this commit reads ownershipInfo. Whether code outside the published repository uses it is not in the code."
+    ],
+    "sources": [
+      {
+        "label": "param.rs",
+        "path": "home-mixer/params/param.rs",
+        "sha": "0045f531"
+      },
+      {
+        "label": "cached_posts_query_hydrator.rs",
+        "path": "home-mixer/query_hydrators/cached_posts_query_hydrator.rs",
+        "sha": "0045f531"
+      },
+      {
+        "label": "query.rs",
+        "path": "home-mixer/models/query.rs",
+        "sha": "0045f531"
+      },
+      {
+        "label": "phoenix_scorer.rs",
+        "path": "home-mixer/scorers/phoenix_scorer.rs",
+        "sha": "0045f531"
+      },
+      {
+        "label": "vm_ranker.rs",
+        "path": "home-mixer/scorers/vm_ranker.rs",
+        "sha": "0045f531"
+      },
+      {
+        "label": "vm_ranker_request.rs",
+        "path": "home-mixer/scorers/vm_ranker_request.rs",
+        "sha": "0045f531"
+      },
+      {
+        "label": "post_engagers_hydrator.rs",
+        "path": "home-mixer/candidate_hydrators/post_engagers_hydrator.rs",
+        "sha": "0045f531"
+      },
+      {
+        "label": "data_types.py",
+        "path": "grox/core/data_loaders/data_types.py",
+        "sha": "0045f531"
+      },
+      {
+        "label": "post_mapper.py",
+        "path": "grox/core/data_loaders/post_mapper.py",
+        "sha": "0045f531"
+      }
+    ]
+  },
+  {
     "id": "2026-12-10-bookmarks-predicted-not-weighted",
     "date": "2026-12-10",
     "title": "Saves are predicted but carry no weight in the ranker's score",

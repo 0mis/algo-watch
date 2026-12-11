@@ -96,6 +96,11 @@ X's own words for what each one does.
 
 ## Notes from reading the code, newest first
 
+### 2026-12-11: Dec 11: option to rescore cached posts on refresh (off); media ownership fields added
+Read on 11 Dec 2026 at commit 0045f531 (11 Dec, the newest). Each point names its file. The trained model and the values X runs with in production are not all published, so this says what the code does, not how a post will do.
+- Option to rescore cached posts on refresh, off by default (0045f531). In home-mixer/params/param.rs, RescoreCachedPostsOnExplicitRefresh (rust_home_mixer_rescore_cached_posts_on_explicit_refresh) was added at false (not present before). The value X runs with in production is not published. When enabled on a pull-to-re…
+- Media ownership fields added to Grox data loaders (0045f531). In grox/core/data_loaders/data_types.py and grox/core/data_loaders/post_mapper.py, Image and Video records now carry an optional ownershipInfo field with a userId and a tweetId. No ranking, filtering, or labelling rule in this commit reads ownershipInfo. Wh…
+
 ### 2026-12-10: Saves are predicted but carry no weight in the ranker's score
 Read on 10 Dec 2026 at commit 26cc4357, the newest. Each point names its file. The weights below are the defaults mirrored in the published params file (its header says it was last synced on 9 Dec 2026). The values X runs with in production, and the trained model's own weights, are not published, so this says what the code does, not how a post will do.
 - The score is a weighted sum of predicted actions (vm-ranker/scoring/value_model.rs, weights_from_params). Its terms are likes, replies, reposts, photo expands, video opens, clicks, link opens, profile clicks, video quality views, shares (also by DM and by copied link), dwell, quotes, clicks and video views on a quoted…
@@ -117,14 +122,8 @@ Read on 8 Dec 2026 at commit c0101e4d (no newer release). These are parts of the
 - The text's length and line breaks are given to the model. For each candidate, and again for the post it quotes, home-mixer builds content features: has_video, max_video_duration_ms, media_count, weighted_text_len (length by X's weighted character rules, an outside link counting 23) and newline_count. The scoring code…
 - (4 more points in the note)
 
-### 2026-12-08: Dec 8: suggestive-content filter switched on; a critic rerank stage added, off
-One release, c0101e4d (2026-12-08 04:09 UTC), 183 files. Both settings files were synced again from production (last sync 2026-12-07T16:00:33Z). No action weight changed in either file.
-- Switched on: EnableNonNsfwConsumerSoftNsfwFilter (rust_home_mixer_enable_non_nsfw_consumer_soft_nsfw_filter) went from false to true in home-mixer/params/param.rs.
-- What that filter does, as written in home-mixer/filters/non_nsfw_consumer_soft_nsfw_filter.rs: on a For You request that is not a topic request, for a viewer whose NSFW consumption level is not SOME_CONSUMER or HEAVY_CONSUMER, it drops every candidate that is out of network and carries the SOFT_NSFW label. Posts from…
-- The label report gained an entry for SOFT_NSFW (under-the-hood/strato/lib/underTheHoodLabels.strato). X's own words: about, "Post detected by automated systems as one that may contain sexually suggestive content."; effect, "Post hidden from recommendations to non-followers for new accounts with limited activity." That…
-- (5 more points in the note)
-
 Older notes, by title:
+- 2026-12-08: Dec 8: suggestive-content filter switched on; a critic rerank stage added, off
 - 2026-12-05: User debias: one shift per viewer and head, the same for every post
 - 2026-12-05: Video ranking: device mute state, immersive counts, duration gates, vertical carousel
 - 2026-12-05: Ranker settings file now mirrors live config defaults, showing five active features

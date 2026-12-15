@@ -100,6 +100,13 @@ X's own words for what each one does.
 
 ## Notes from reading the code, newest first
 
+### 2026-12-15: Dec 15: Quotes and “Not interested” carry more weight, and a video score turns on
+Read on 15 Dec 2026 at commit 613091db. The published ranking defaults were last copied from production on 14 Dec 2026 at 16:00 UTC. The trained model and individual experiment settings are not fully published.
+- Predicted quotes carry 40% more weight (613091db). QuoteWeight went from 5.0 to 7.0 in vm-ranker/params.rs and home-mixer/params/param.rs. ReplyWeight stays at 5.0. In xai-value-model/scoring.rs, the quote weight multiplies the predicted chance that the viewer quotes the post.
+- A video prediction now contributes to the score (613091db). PostVideoWeight went from 0.0 to 25.0 in vm-ranker/params.rs and home-mixer/params/param.rs. In xai-value-model/scoring.rs, it multiplies post_video_score. A missing prediction contributes 0.0.
+- What the video prediction measures (613091db). In home-mixer/side_effects/teacher_score_side_effect.rs, post_video_score corresponds to ServerTweetPostVideo. In phoenix/xrex/data/recsys/constants.py, that action is called IsPostedVideo. Opening a video and watching a qualifying video view are separate actions. The fil…
+- (12 more points in the note)
+
 ### 2026-12-11: Dec 11: option to rescore cached posts on refresh (off); media ownership fields added
 Read on 11 Dec 2026 at commit 0045f531 (11 Dec, the newest). Each point names its file. The trained model and the values X runs with in production are not all published, so this says what the code does, not how a post will do.
 - Option to rescore cached posts on refresh, off by default (0045f531). In home-mixer/params/param.rs, RescoreCachedPostsOnExplicitRefresh (rust_home_mixer_rescore_cached_posts_on_explicit_refresh) was added at false (not present before). The value X runs with in production is not published. When enabled on a pull-to-re…
@@ -119,14 +126,8 @@ Read on 10 Dec 2026 at commits b69f594d (9 Dec) and 26cc4357 (10 Dec, the newest
 - The suggestive-content filter is off again (b69f594d). EnableNonNsfwConsumerSoftNsfwFilter in home-mixer/params/param.rs went from true back to false, one day after it was switched on at c0101e4d.
 - (4 more points in the note)
 
-### 2026-12-08: Reading time runs to 120 seconds; text length is a model input; weights are not counts
-Read on 8 Dec 2026 at commit c0101e4d (no newer release). These are parts of the published code this page had not covered. Each point names its file. The trained model and the production settings are not published, so this is what the code scores, not how a post will do.
-- How to read the weights. A comment in the file says each weight multiplies the predicted probability of an action (or a continuous value such as watch time), and that "the weights do not multiply raw engagement counts". It calls reading the ratios as count equivalences a common misinterpretation (its example of an inc…
-- Reading time: which prediction is switched on, and its scale. Four reading-time (DWELL_TIME) heads are defined. "dwell-time-cread", for every surface except the gallery page, has a scale of 120 seconds and a loss weight of 0.1 in the first settings block (0.1 in one of the two other blocks, 0.0 in the other). "dwell-t…
-- The text's length and line breaks are given to the model. For each candidate, and again for the post it quotes, home-mixer builds content features: has_video, max_video_duration_ms, media_count, weighted_text_len (length by X's weighted character rules, an outside link counting 23) and newline_count. The scoring code…
-- (4 more points in the note)
-
 Older notes, by title:
+- 2026-12-08: Reading time runs to 120 seconds; text length is a model input; weights are not counts
 - 2026-12-08: Dec 8: suggestive-content filter switched on; a critic rerank stage added, off
 - 2026-12-05: User debias: one shift per viewer and head, the same for every post
 - 2026-12-05: Video ranking: device mute state, immersive counts, duration gates, vertical carousel

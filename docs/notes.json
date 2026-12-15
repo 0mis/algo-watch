@@ -1,5 +1,147 @@
 [
   {
+    "id": "2026-12-15-quote-video-not-interested-weights-longer-history",
+    "date": "2026-12-15",
+    "title": "Dec 15: Quotes and “Not interested” carry more weight, and a video score turns on",
+    "body": [
+      "Read on 15 Dec 2026 at commit 613091db. The published ranking defaults were last copied from production on 14 Dec 2026 at 16:00 UTC. The trained model and individual experiment settings are not fully published."
+    ],
+    "points": [
+      "Predicted quotes carry 40% more weight (613091db). QuoteWeight went from 5.0 to 7.0 in vm-ranker/params.rs and home-mixer/params/param.rs. ReplyWeight stays at 5.0. In xai-value-model/scoring.rs, the quote weight multiplies the predicted chance that the viewer quotes the post.",
+      "A video prediction now contributes to the score (613091db). PostVideoWeight went from 0.0 to 25.0 in vm-ranker/params.rs and home-mixer/params/param.rs. In xai-value-model/scoring.rs, it multiplies post_video_score. A missing prediction contributes 0.0.",
+      "What the video prediction measures (613091db). In home-mixer/side_effects/teacher_score_side_effect.rs, post_video_score corresponds to ServerTweetPostVideo. In phoenix/xrex/data/recsys/constants.py, that action is called IsPostedVideo. Opening a video and watching a qualifying video view are separate actions. The files do not explain exactly what triggers ServerTweetPostVideo.",
+      "Video viewing weights stay unchanged (613091db). In vm-ranker/params.rs, VideoOpenWeight, VqvWeight, QuotedVqvWeight, CompletionWeight and UserVideoContinuationWeight remain 0.0. VideoContinuationWeight remains 0.005. In xai-value-model/scoring.rs, the completion calculation requires a video longer than 30_000 milliseconds.",
+      "“Not interested” carries a stronger negative weight (613091db). NotInterestedWeight went from -55.72 to -61.8 in vm-ranker/params.rs and home-mixer/params/param.rs. The calculation in xai-value-model/scoring.rs applies these weights to predicted probabilities. Raw engagement counts are not multiplied by the weights.",
+      "The scoring history limit doubled (613091db). In home-mixer/params/param.rs, MaxSeqLengthScoring went from 1024 to 2048. MaxSeqLengthRetrieval stays at 1024. In home-mixer/query_hydrators/scoring_sequence_query_hydrator.rs, this limit controls the length of the viewer's action history requested for scoring.",
+      "Training gives “Not interested” events priority when shortening histories (613091db). In phoenix/xrex/configs/xrecsys.py, the home_direct_packed configuration changes history_seq_len from 1022 to 2046. It adds seqpack_keep_all_not_interested_history at True. In phoenix/xrex/data/recsys/sequence_packing.py, keep_all_not_interested_history_offsets reserves space for those events before filling the remaining places. The code does not establish which trained model is deployed.",
+      "Author engagement counts now depend on the scoring model (613091db). In home-mixer/params/param.rs, PhoenixAuthorCountsClusters was added at vec![\"Experiment12Fou\".to_string(), \"Experiment5Fou\".to_string()]. The default PhoenixInferenceClusterId is \"Experiment1Fou\". In home-mixer/util/phoenix_request.rs, author_counts_for checks that list. In home-mixer/models/candidate.rs, the default scoring request now omits the author's combined engagement counts. Individual post counts still go through.",
+      "Rescoring saved posts remains off by default (613091db). In home-mixer/params/param.rs, RescoreCachedPostsOnExplicitRefresh was removed at false. RescoreCachedPostsAlways was added at false. In home-mixer/query_hydrators/cached_posts_query_hydrator.rs, enabling the new switch removes the requirement for a manual refresh before rescoring saved posts.",
+      "Under the Hood can show ranking explanations beneath individual posts (613091db). In home-mixer/params/param.rs, EnablePostHeadsCard and EnableExactPostHeads were both added at false. In home-mixer/util/heads_card.rs, the second switch allows exact score contributions to appear. In vm-ranker/scoring/value_model.rs, the shorter explanation now includes a positive contribution when one is available.",
+      "An alternative model for adjusting predictions to each viewer (613091db). In vm-ranker/params.rs, UserDebiasUseAltArtifact was added at false. In vm-ranker/scoring/debias.rs, select_model can use an alternative model when enabled. It falls back to the original if the alternative is missing or too old.",
+      "A new safety check looks for hidden imagery in videos (613091db). In grox/flows/ptos/constants.py, GENERAL_OVERLAY_VIDEO_ROLLOUT_PCT was added at 1. In grox/flows/ptos/task_general_overlay_video_screen.py, the check looks for concealed moving images, transparent blends and misleading covers. In grox/flows/ptos/plan_safety_ptos_general_overlay_video.py, a positive result leads to further safety checks. The actual rollout is not confirmed.",
+      "Video safety checks now include media inside cards (613091db). In grox/flows/ptos/task_safety_ptos_special_video_filter.py and grox/flows/ptos/task_safety_ptos_media_injected_adult_infrared_video_spam_detection_filter.py, the checks now collect videos embedded in cards on both the original post and the quoted post.",
+      "The default source of safety labels changed (613091db). In visibility-filtering-client/tweet_safety_label.rs, channel_params changes the default backend from Vf to Store. The previous source remains available through an explicit setting.",
+      "A new advertising safety check is off by default (613091db). In home-mixer/params/param.rs, EnableAdsBrandSafetySfaScore was added at false. In home-mixer/models/brand_safety.rs and home-mixer/candidate_hydrators/ads_brand_safety_vf_hydrator.rs, the calculation takes the lowest GROK_SFA score across a post, its quoted post and earlier posts in the conversation. In home-mixer/ads/util.rs, an available score below 1.0 can block an adjacent BsrIas ad."
+    ],
+    "sources": [
+      {
+        "label": "params.rs",
+        "path": "vm-ranker/params.rs",
+        "sha": "613091db"
+      },
+      {
+        "label": "param.rs",
+        "path": "home-mixer/params/param.rs",
+        "sha": "613091db"
+      },
+      {
+        "label": "scoring.rs",
+        "path": "xai-value-model/scoring.rs",
+        "sha": "613091db"
+      },
+      {
+        "label": "teacher_score_side_effect.rs",
+        "path": "home-mixer/side_effects/teacher_score_side_effect.rs",
+        "sha": "613091db"
+      },
+      {
+        "label": "constants.py",
+        "path": "phoenix/xrex/data/recsys/constants.py",
+        "sha": "613091db"
+      },
+      {
+        "label": "scoring_sequence_query_hydrator.rs",
+        "path": "home-mixer/query_hydrators/scoring_sequence_query_hydrator.rs",
+        "sha": "613091db"
+      },
+      {
+        "label": "xrecsys.py",
+        "path": "phoenix/xrex/configs/xrecsys.py",
+        "sha": "613091db"
+      },
+      {
+        "label": "sequence_packing.py",
+        "path": "phoenix/xrex/data/recsys/sequence_packing.py",
+        "sha": "613091db"
+      },
+      {
+        "label": "phoenix_request.rs",
+        "path": "home-mixer/util/phoenix_request.rs",
+        "sha": "613091db"
+      },
+      {
+        "label": "candidate.rs",
+        "path": "home-mixer/models/candidate.rs",
+        "sha": "613091db"
+      },
+      {
+        "label": "cached_posts_query_hydrator.rs",
+        "path": "home-mixer/query_hydrators/cached_posts_query_hydrator.rs",
+        "sha": "613091db"
+      },
+      {
+        "label": "heads_card.rs",
+        "path": "home-mixer/util/heads_card.rs",
+        "sha": "613091db"
+      },
+      {
+        "label": "value_model.rs",
+        "path": "vm-ranker/scoring/value_model.rs",
+        "sha": "613091db"
+      },
+      {
+        "label": "debias.rs",
+        "path": "vm-ranker/scoring/debias.rs",
+        "sha": "613091db"
+      },
+      {
+        "label": "constants.py",
+        "path": "grox/flows/ptos/constants.py",
+        "sha": "613091db"
+      },
+      {
+        "label": "task_general_overlay_video_screen.py",
+        "path": "grox/flows/ptos/task_general_overlay_video_screen.py",
+        "sha": "613091db"
+      },
+      {
+        "label": "plan_safety_ptos_general_overlay_video.py",
+        "path": "grox/flows/ptos/plan_safety_ptos_general_overlay_video.py",
+        "sha": "613091db"
+      },
+      {
+        "label": "task_safety_ptos_special_video_filter.py",
+        "path": "grox/flows/ptos/task_safety_ptos_special_video_filter.py",
+        "sha": "613091db"
+      },
+      {
+        "label": "task_safety_ptos_media_injected_adult_infrared_video_spam_detection_filter.py",
+        "path": "grox/flows/ptos/task_safety_ptos_media_injected_adult_infrared_video_spam_detection_filter.py",
+        "sha": "613091db"
+      },
+      {
+        "label": "tweet_safety_label.rs",
+        "path": "visibility-filtering-client/tweet_safety_label.rs",
+        "sha": "613091db"
+      },
+      {
+        "label": "brand_safety.rs",
+        "path": "home-mixer/models/brand_safety.rs",
+        "sha": "613091db"
+      },
+      {
+        "label": "ads_brand_safety_vf_hydrator.rs",
+        "path": "home-mixer/candidate_hydrators/ads_brand_safety_vf_hydrator.rs",
+        "sha": "613091db"
+      },
+      {
+        "label": "util.rs",
+        "path": "home-mixer/ads/util.rs",
+        "sha": "613091db"
+      }
+    ]
+  },
+  {
     "id": "2026-12-11-rescore-cached-posts-on-refresh-media-ownership",
     "date": "2026-12-11",
     "title": "Dec 11: option to rescore cached posts on refresh (off); media ownership fields added",

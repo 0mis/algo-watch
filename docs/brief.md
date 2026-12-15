@@ -2,7 +2,7 @@
 
 What the ranking code X publishes at github.com/xai-org/x-algorithm says right now. A script made this page from that code and from notes that each name their source file. It is something to read and check, not a set of instructions.
 
-Newest release read: 0045f531 (2026-12-11 01:55 UTC). Settings last synced from X's production: 2026-12-10 16:00 UTC. Releases read since 2026-08-13: 76.
+Newest release read: 613091db (2026-12-15 02:14 UTC). Settings last synced from X's production: 2026-12-14 16:00 UTC. Releases read since 2026-08-13: 77.
 
 ## What each action is worth in the ranker (vm-ranker/params.rs)
 
@@ -10,9 +10,9 @@ The number is the weight in X's code. In brackets, the same weight divided by th
 
 - Copy link: 20.0 (28.25 likes). ShareViaCopyLinkWeight
 - Reply between mutuals (bonus): 15.0 (21.19 likes). BidirectionalFollowReplyWeightBoost
+- Quote: 7.0 (9.89 likes). QuoteWeight
 - Reply: 5.0 (7.06 likes). ReplyWeight
 - Share by DM: 5.0 (7.06 likes). ShareViaDmWeight
-- Quote: 5.0 (7.06 likes). QuoteWeight
 - Follow: 4.0 (5.65 likes). FollowAuthorWeight
 - Share: 2.118 (2.99 likes). ShareWeight
 - Repost: 1.0 (1.41 likes). RetweetWeight
@@ -30,8 +30,8 @@ The number is the weight in X's code. In brackets, the same weight divided by th
 - Finished the video: 0.0. CompletionWeight
 - Scrolled past: -0.02 (-0.03 likes). NotDwelledWeight
 - Block: -31.2 (-44.07 likes). BlockAuthorWeight
-- "Not interested": -55.72 (-78.7 likes). NotInterestedWeight
 - Mute: -58.8 (-83.05 likes). MuteAuthorWeight
+- "Not interested": -61.8 (-87.29 likes). NotInterestedWeight
 - Report: -234.0 (-330.51 likes). ReportWeight
 
 ## Switches and limits in the ranker
@@ -47,8 +47,21 @@ The number is the weight in X's code. In brackets, the same weight divided by th
 
 ## The newest releases that changed a setting
 
+### 2026-12-15 02:14 UTC, commit 613091db
+- ShadowTrafficPhoenixClusterRates: changed from vec![ "Experiment12Fou:0.3".to_string(), "Experiment18Fou:0… to vec![ "Experiment12Fou:0.3".to_string(), "Experiment18Fou:0… (home-mixer/params/param.rs)
+- QuoteWeight: changed from 5.0 to 7.0 (home-mixer/params/param.rs)
+- PostVideoWeight: changed from 0.0 to 25.0 (home-mixer/params/param.rs)
+- NotInterestedWeight: changed from -55.72 to -61.8 (home-mixer/params/param.rs)
+- RescoreCachedPostsAlways: added at false (home-mixer/params/param.rs)
+- EnablePostHeadsCard: added at false (home-mixer/params/param.rs)
+- EnableExactPostHeads: added at false (home-mixer/params/param.rs)
+- PhoenixAuthorCountsClusters: added at vec!["Experiment12Fou".to_string(), "Experiment5Fou".to_str… (home-mixer/params/param.rs)
+- EnableAdsBrandSafetySfaScore: added at false (home-mixer/params/param.rs)
+- MaxSeqLengthScoring: changed from 1024 to 2048 (home-mixer/params/param.rs)
+- and 5 more in this release
+
 ### 2026-12-11 01:55 UTC, commit 0045f531
-- RescoreCachedPostsOnExplicitRefresh: added at false (home-mixer/params/param.rs)
+- rust_home_mixer_rescore_cached_posts_on_explicit_refresh: added at false (home-mixer/params/param.rs)
 
 ### 2026-12-10 02:49 UTC, commit 26cc4357
 - VMRankerSendContentDedupInputs: changed from false to true (home-mixer/params/param.rs)
@@ -56,15 +69,6 @@ The number is the weight in X's code. In brackets, the same weight divided by th
 - VideoCarouselEmbeddingDedupeThreshold: changed from 0.72 to 0.75 (home-mixer/params/param.rs)
 - VideoCarouselEmbeddingVersion: changed from "v8_search_1" to "v8_search_video_1" (home-mixer/params/param.rs)
 - ContentDedupEnabled: changed from false to true (vm-ranker/params.rs)
-
-### 2026-12-09 08:11 UTC, commit b69f594d
-- ShadowTrafficPhoenixClusterRates: changed from vec![ "Experiment12Fou:0.3".to_string(), "Experiment18Fou:0… to vec![ "Experiment12Fou:0.3".to_string(), "Experiment18Fou:0… (home-mixer/params/param.rs)
-- EnableNonNsfwConsumerSoftNsfwFilter: changed from true to false (home-mixer/params/param.rs)
-- AdsUserStateFirstAdAfterPosts: added at vec![] (home-mixer/params/param.rs)
-- AdsTopFirstAdAfterPosts: added at 0 (home-mixer/params/param.rs)
-- AdsLaterKeepPct: added at 100 (home-mixer/params/param.rs)
-- VideoCarouselBackoffScheduleMinutes: added at vec![] (home-mixer/params/param.rs)
-- rust_home_mixer_video_carousel_backoff_views_since_ms: removed (was 0) (home-mixer/params/param.rs)
 
 ## Labels that limit a post (under-the-hood/strato/lib/underTheHoodLabels.strato)
 

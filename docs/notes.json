@@ -1,5 +1,166 @@
 [
   {
+    "id": "2026-12-16-video-quality-flags-search-filters-future-time",
+    "date": "2026-12-16",
+    "title": "Dec 16: X adds video quality flags, Search filters and a five-minute prediction",
+    "body": [
+      "Read on 16 Dec 2026 at commit 716b6831. The published ranking defaults were last copied from production on 15 Dec 2026 at 16:00 UTC. No existing engagement weight changed. The trained model and individual experiment settings are not fully published."
+    ],
+    "points": [
+      "Three video quality flags now reach the ranker (716b6831). home-mixer/scorers/vm_ranker_engagement_labels.rs reads VIDEO_HAS_THIRD_PARTY_WATERMARK, VIDEO_STATIC_OR_NEAR_STATIC and VIDEO_NOT_HIGH_RES. home-mixer/scorers/vm_ranker_debias_payload.rs sends each flag separately.",
+      "The video flags stay with cached posts (716b6831). home-mixer/scorers/vm_ranker.rs combines newly retrieved flags with existing ones. No score deduction for these three flags was found in vm-ranker/scoring/value_model.rs or xai-value-model/scoring.rs.",
+      "A five-minute prediction gets a ranking weight of zero (716b6831). FutureTime5mWeight was added at 0.0 in vm-ranker/params.rs. The weighted sum in xai-value-model/scoring.rs grows from 30 to 31 terms. The new term compares each prediction with the average across the posts being ranked. vm-ranker/scoring/value_model.rs calculates that difference only when the weight is nonzero.",
+      "What the five-minute prediction measures remains unclear (716b6831). home-mixer/scorers/phoenix_scorer.rs reads prediction number 4 and multiplies it by 300.0 to obtain seconds. The published phoenix/crates/serving/xai-recsys-proto/proto/recsys.proto still calls number 4 BRIDGE_PROBABILITY.",
+      "A separate training configuration uses the five-minute prediction (716b6831). In phoenix/xrex/configs/xrecsys.py, the new home_direct_packed_ft5m configuration sets home_future_time_5m_loss_weight to 0.1. Its general default is 0.0. This setting controls training. FutureTime5mWeight controls the published ranking formula.",
+      "Filtering repeats across accounts on one device is off by default (716b6831). EnableCrossAccountSeenFilter was added at false in home-mixer/params/param.rs. When enabled, home-mixer/query_hydrators/cross_account_seen_query_hydrator.rs retrieves Home viewing histories for up to 5 other accounts associated with the device. home-mixer/filters/previously_seen_posts_filter.rs checks those histories alongside the current one.",
+      "Recording which accounts used a device has a separate check (716b6831). In home-mixer/side_effects/record_device_account_side_effect.rs, the production code can update the record after a successful lookup when a device ID is available. It does not require EnableCrossAccountSeenFilter. The refresh interval in home-mixer/query_hydrators/cross_account_seen_query_hydrator.rs is 6 hours.",
+      "Filtering repeats across phone and web is also off by default (716b6831). EnableCrossPlatformServedIds was added at false in home-mixer/params/param.rs. home-mixer/query_hydrators/served_history_query_hydrator.rs can now combine recent delivery records across Android, iPhone and web. It sorts records newest first even with the switch off. ExcludeServedTweetIdsDuration remains 10 minutes and ExcludeServedTweetIdsNumber remains 100.",
+      "Search has different rules for Top and Latest (716b6831). In visibility-filtering/rules/levels.rs, SEARCH_PHOTO and SEARCH_VIDEO use the same rules as SEARCH_TOP. SEARCH_LATEST has a separate list. The existing TIMELINE_HOME and TIMELINE_HOME_RECOMMENDATIONS lists are unchanged.",
+      "Copied text can be filtered differently across Search tabs (716b6831). In visibility-filtering/rules/search_rules.rs and visibility-filtering/rules/levels.rs, COPYPASTA_SPAM removes a post for everyone in ordinary Top, Photos and Videos searches. In Latest, that rule removes it for nonfollowers. Both checks exclude searches explicitly scoped to an author.",
+      "Search preferences default to filtering (716b6831). In visibility-filtering-client/search.rs, safe_search and hide_blocked_and_muted both default to true. Logged-out requests force safe_search to true. In visibility-filtering/rules/rule_spec/conditions.rs, the Safe Search condition excludes queries scoped to an author. Other restrictions still apply.",
+      "The invited-reply check now looks farther back (716b6831). Previously it checked the immediate parent. abuse-enforcement-service/invited-core/src/lib.rs adds DEFAULT_MAX_CHAIN_HOPS at 8, including that parent. abuse-enforcement-service/service-lib/src/invited_reply.rs can also check the conversation's original post separately. Earlier mentions, replies, quotes and thread ownership can establish an invitation.",
+      "A self-reply does not establish an invitation (716b6831). In abuse-enforcement-service/invited-core/src/lib.rs, replying directly to one's own post stops the search for an earlier invitation. A post written by the replier in the middle of the conversation cannot supply one either. The original thread author can qualify through thread ownership.",
+      "Enforcement adds optional exceptions for verified organizations (716b6831). In abuse-enforcement-service/service-lib/src/action_control.rs, verified_organization_skips can be set for a whole rule or an individual confidence level. In abuse-enforcement-service/service-lib/src/safety_checks.rs, the recognized kinds are Business, Government, Organization and Affiliate. The default list is empty. Blue verification alone does not qualify.",
+      "The screen for hidden imagery in videos expands (716b6831). GENERAL_OVERLAY_VIDEO_ROLLOUT_PCT in grox/flows/ptos/constants.py went from 1 to 5. This controls sampling among eligible videos. The actual share of all videos screened is not published.",
+      "The hidden-image screen can detect more localized movement (716b6831). grox/libs/video_tools/general_overlay.py adds _MIN_LOCALIZED_RESIDUAL_P995 at 10.5 alongside the existing _MIN_RESIDUAL_P99 of 7.5. Either measurement can now clear the minimum motion check. grox/core/lm/convo.py adds instructions to compare the original and enhanced frames and distinguish hidden imagery from ordinary movement.",
+      "Two video watch-time fields were added (716b6831). phoenix/crates/serving/xai-recsys-proto/proto/recsys.proto adds playback_progress_bar_watch_time_ms = 32 and real_watch_time_ms = 33. It also adds IMMERSIVE_HOME_POSITIVES_PROFILE_VISIT = 44. These numbers identify fields and actions in the data format.",
+      "A new immersive-video model configuration counts profile clicks as a positive action (716b6831). In phoenix/xrex/configs/xrecsys_two_tower.py, xrecsys_two_tower_immersive_only_post_id adds CLIENT_TWEET_CLICK_PROFILE to the eight existing positive actions. The ordinary Home ProfileClickWeight in vm-ranker/params.rs remains 0.0. Which model configuration runs in production is not established here.",
+      "One background comparison rate changed (716b6831). In ShadowTrafficPhoenixClusterRates in home-mixer/params/param.rs, the entry \"Experiment4Fou:0.3\" changed to \"Experiment4Fou:0\". The other entries stayed the same."
+    ],
+    "sources": [
+      {
+        "label": "vm_ranker_engagement_labels.rs",
+        "path": "home-mixer/scorers/vm_ranker_engagement_labels.rs",
+        "sha": "716b6831"
+      },
+      {
+        "label": "vm_ranker_debias_payload.rs",
+        "path": "home-mixer/scorers/vm_ranker_debias_payload.rs",
+        "sha": "716b6831"
+      },
+      {
+        "label": "vm_ranker.rs",
+        "path": "home-mixer/scorers/vm_ranker.rs",
+        "sha": "716b6831"
+      },
+      {
+        "label": "value_model.rs",
+        "path": "vm-ranker/scoring/value_model.rs",
+        "sha": "716b6831"
+      },
+      {
+        "label": "scoring.rs",
+        "path": "xai-value-model/scoring.rs",
+        "sha": "716b6831"
+      },
+      {
+        "label": "params.rs",
+        "path": "vm-ranker/params.rs",
+        "sha": "716b6831"
+      },
+      {
+        "label": "phoenix_scorer.rs",
+        "path": "home-mixer/scorers/phoenix_scorer.rs",
+        "sha": "716b6831"
+      },
+      {
+        "label": "recsys.proto",
+        "path": "phoenix/crates/serving/xai-recsys-proto/proto/recsys.proto",
+        "sha": "716b6831"
+      },
+      {
+        "label": "xrecsys.py",
+        "path": "phoenix/xrex/configs/xrecsys.py",
+        "sha": "716b6831"
+      },
+      {
+        "label": "param.rs",
+        "path": "home-mixer/params/param.rs",
+        "sha": "716b6831"
+      },
+      {
+        "label": "cross_account_seen_query_hydrator.rs",
+        "path": "home-mixer/query_hydrators/cross_account_seen_query_hydrator.rs",
+        "sha": "716b6831"
+      },
+      {
+        "label": "previously_seen_posts_filter.rs",
+        "path": "home-mixer/filters/previously_seen_posts_filter.rs",
+        "sha": "716b6831"
+      },
+      {
+        "label": "record_device_account_side_effect.rs",
+        "path": "home-mixer/side_effects/record_device_account_side_effect.rs",
+        "sha": "716b6831"
+      },
+      {
+        "label": "served_history_query_hydrator.rs",
+        "path": "home-mixer/query_hydrators/served_history_query_hydrator.rs",
+        "sha": "716b6831"
+      },
+      {
+        "label": "levels.rs",
+        "path": "visibility-filtering/rules/levels.rs",
+        "sha": "716b6831"
+      },
+      {
+        "label": "search_rules.rs",
+        "path": "visibility-filtering/rules/search_rules.rs",
+        "sha": "716b6831"
+      },
+      {
+        "label": "search.rs",
+        "path": "visibility-filtering-client/search.rs",
+        "sha": "716b6831"
+      },
+      {
+        "label": "conditions.rs",
+        "path": "visibility-filtering/rules/rule_spec/conditions.rs",
+        "sha": "716b6831"
+      },
+      {
+        "label": "lib.rs",
+        "path": "abuse-enforcement-service/invited-core/src/lib.rs",
+        "sha": "716b6831"
+      },
+      {
+        "label": "invited_reply.rs",
+        "path": "abuse-enforcement-service/service-lib/src/invited_reply.rs",
+        "sha": "716b6831"
+      },
+      {
+        "label": "action_control.rs",
+        "path": "abuse-enforcement-service/service-lib/src/action_control.rs",
+        "sha": "716b6831"
+      },
+      {
+        "label": "safety_checks.rs",
+        "path": "abuse-enforcement-service/service-lib/src/safety_checks.rs",
+        "sha": "716b6831"
+      },
+      {
+        "label": "constants.py",
+        "path": "grox/flows/ptos/constants.py",
+        "sha": "716b6831"
+      },
+      {
+        "label": "general_overlay.py",
+        "path": "grox/libs/video_tools/general_overlay.py",
+        "sha": "716b6831"
+      },
+      {
+        "label": "convo.py",
+        "path": "grox/core/lm/convo.py",
+        "sha": "716b6831"
+      },
+      {
+        "label": "xrecsys_two_tower.py",
+        "path": "phoenix/xrex/configs/xrecsys_two_tower.py",
+        "sha": "716b6831"
+      }
+    ]
+  },
+  {
     "id": "2026-12-15-quote-video-not-interested-weights-longer-history",
     "date": "2026-12-15",
     "title": "Dec 15: Quotes and “Not interested” carry more weight, and a video score turns on",

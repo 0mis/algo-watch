@@ -99,6 +99,13 @@ X's own words for what each one does.
 
 ## Notes from reading the code, newest first
 
+### 2026-12-16: Dec 16: X adds video quality flags, Search filters and a five-minute prediction
+Read on 16 Dec 2026 at commit 716b6831. The published ranking defaults were last copied from production on 15 Dec 2026 at 16:00 UTC. No existing engagement weight changed. The trained model and individual experiment settings are not fully published.
+- Three video quality flags now reach the ranker (716b6831). home-mixer/scorers/vm_ranker_engagement_labels.rs reads VIDEO_HAS_THIRD_PARTY_WATERMARK, VIDEO_STATIC_OR_NEAR_STATIC and VIDEO_NOT_HIGH_RES. home-mixer/scorers/vm_ranker_debias_payload.rs sends each flag separately.
+- The video flags stay with cached posts (716b6831). home-mixer/scorers/vm_ranker.rs combines newly retrieved flags with existing ones. No score deduction for these three flags was found in vm-ranker/scoring/value_model.rs or xai-value-model/scoring.rs.
+- A five-minute prediction gets a ranking weight of zero (716b6831). FutureTime5mWeight was added at 0.0 in vm-ranker/params.rs. The weighted sum in xai-value-model/scoring.rs grows from 30 to 31 terms. The new term compares each prediction with the average across the posts being ranked. vm-ranker/scoring/value_model.rs…
+- (16 more points in the note)
+
 ### 2026-12-15: Dec 15: Quotes and “Not interested” carry more weight, and a video score turns on
 Read on 15 Dec 2026 at commit 613091db. The published ranking defaults were last copied from production on 14 Dec 2026 at 16:00 UTC. The trained model and individual experiment settings are not fully published.
 - Predicted quotes carry 40% more weight (613091db). QuoteWeight went from 5.0 to 7.0 in vm-ranker/params.rs and home-mixer/params/param.rs. ReplyWeight stays at 5.0. In xai-value-model/scoring.rs, the quote weight multiplies the predicted chance that the viewer quotes the post.
@@ -118,14 +125,8 @@ Read on 10 Dec 2026 at commit 26cc4357, the newest. Each point names its file. T
 - Bookmarks are predicted elsewhere. The user-debias step (vm-ranker/scoring/debias.rs) lists "bookmark" among its default heads, next to fav, reply, quote, retweet, dwelled, not_dwelled, vqv, photo_expand, click, profile_click, share, open_link and video_open. With no bookmark term in the weighted sum, that prediction…
 - (2 more points in the note)
 
-### 2026-12-10: Dec 9 and 10: posts that repeat a post or its media are dropped; suggestive filter off
-Read on 10 Dec 2026 at commits b69f594d (9 Dec) and 26cc4357 (10 Dec, the newest). Each point names its file. The trained model and the values X runs with in production are not all published, so this says what the code does, not how a post will do.
-- Duplicates are now dropped (26cc4357). ContentDedupEnabled in vm-ranker/params.rs went from false to true, and VMRankerSendContentDedupInputs in home-mixer/params/param.rs went from false to true. ContentDedupUseMd5 stays true.
-- What the dedup does (vm-ranker/scoring/content_dedup.rs). Within one ranking request it walks the candidates from the highest score down. A candidate is dropped, its score set to none so it is not served, when a higher-scored candidate already kept has the same original post (a repost and the post it reposts), the sam…
-- The suggestive-content filter is off again (b69f594d). EnableNonNsfwConsumerSoftNsfwFilter in home-mixer/params/param.rs went from true back to false, one day after it was switched on at c0101e4d.
-- (4 more points in the note)
-
 Older notes, by title:
+- 2026-12-10: Dec 9 and 10: posts that repeat a post or its media are dropped; suggestive filter off
 - 2026-12-08: Reading time runs to 120 seconds; text length is a model input; weights are not counts
 - 2026-12-08: Dec 8: suggestive-content filter switched on; a critic rerank stage added, off
 - 2026-12-05: User debias: one shift per viewer and head, the same for every post

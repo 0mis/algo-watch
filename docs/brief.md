@@ -2,7 +2,7 @@
 
 What the ranking code X publishes at github.com/xai-org/x-algorithm says right now. A script made this page from that code and from notes that each name their source file. It is something to read and check, not a set of instructions.
 
-Newest release read: 613091db (2026-12-15 02:14 UTC). Settings last synced from X's production: 2026-12-14 16:00 UTC. Releases read since 2026-08-13: 77.
+Newest release read: 716b6831 (2026-12-16 05:28 UTC). Settings last synced from X's production: 2026-12-15 16:00 UTC. Releases read since 2026-08-13: 78.
 
 ## What each action is worth in the ranker (vm-ranker/params.rs)
 
@@ -47,6 +47,12 @@ The number is the weight in X's code. In brackets, the same weight divided by th
 
 ## The newest releases that changed a setting
 
+### 2026-12-16 05:28 UTC, commit 716b6831
+- ShadowTrafficPhoenixClusterRates: changed from vec![ "Experiment12Fou:0.3".to_string(), "Experiment18Fou:0… to vec![ "Experiment12Fou:0.3".to_string(), "Experiment18Fou:0… (home-mixer/params/param.rs)
+- EnableCrossPlatformServedIds: added at false (home-mixer/params/param.rs)
+- EnableCrossAccountSeenFilter: added at false (home-mixer/params/param.rs)
+- FutureTime5mWeight: added at 0.0 (vm-ranker/params.rs)
+
 ### 2026-12-15 02:14 UTC, commit 613091db
 - ShadowTrafficPhoenixClusterRates: changed from vec![ "Experiment12Fou:0.3".to_string(), "Experiment18Fou:0… to vec![ "Experiment12Fou:0.3".to_string(), "Experiment18Fou:0… (home-mixer/params/param.rs)
 - QuoteWeight: changed from 5.0 to 7.0 (home-mixer/params/param.rs)
@@ -62,13 +68,6 @@ The number is the weight in X's code. In brackets, the same weight divided by th
 
 ### 2026-12-11 01:55 UTC, commit 0045f531
 - rust_home_mixer_rescore_cached_posts_on_explicit_refresh: added at false (home-mixer/params/param.rs)
-
-### 2026-12-10 02:49 UTC, commit 26cc4357
-- VMRankerSendContentDedupInputs: changed from false to true (home-mixer/params/param.rs)
-- VideoCarouselSeeLessOftenHideHours: changed from 72 to 720 (home-mixer/params/param.rs)
-- VideoCarouselEmbeddingDedupeThreshold: changed from 0.72 to 0.75 (home-mixer/params/param.rs)
-- VideoCarouselEmbeddingVersion: changed from "v8_search_1" to "v8_search_video_1" (home-mixer/params/param.rs)
-- ContentDedupEnabled: changed from false to true (vm-ranker/params.rs)
 
 ## Labels that limit a post (under-the-hood/strato/lib/underTheHoodLabels.strato)
 

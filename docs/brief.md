@@ -2,7 +2,7 @@
 
 What the ranking code X publishes at github.com/xai-org/x-algorithm says right now. A script made this page from that code and from notes that each name their source file. It is something to read and check, not a set of instructions.
 
-Newest release read: 309040d8 (2026-12-17 18:05 UTC). Settings last synced from X's production: 2026-12-16 16:00 UTC. Releases read since 2026-08-13: 79.
+Newest release read: 706805eb (2026-12-18 05:32 UTC). Settings last synced from X's production: 2026-12-17 16:00 UTC. Releases read since 2026-08-13: 80.
 
 ## What each action is worth in the ranker (vm-ranker/params.rs)
 
@@ -47,6 +47,13 @@ The number is the weight in X's code. In brackets, the same weight divided by th
 
 ## The newest releases that changed a setting
 
+### 2026-12-18 05:32 UTC, commit 706805eb
+- ShadowTrafficPhoenixClusterRates: changed from vec![ "Experiment12Fou:0.3".to_string(), "Experiment18Fou:0… to vec![ "Experiment12Fou:0.3".to_string(), "Experiment18Fou:0… (home-mixer/params/param.rs)
+- PostUnexploredWeight: changed from 0.015 to 0.02 (home-mixer/params/param.rs)
+- VideoCarouselExcludedSafetyLabels: added at vec![] (home-mixer/params/param.rs)
+- CrossAccountSeenInNetworkExemption: added at "none" (home-mixer/params/param.rs)
+- PostUnexploredWeight: changed from 0.015 to 0.02 (vm-ranker/params.rs)
+
 ### 2026-12-17 18:05 UTC, commit 309040d8
 - EnablePostHeadsSupplementaryFrame: added at false (home-mixer/params/param.rs)
 - SimclustersMaxResults: added at 800 (home-mixer/params/param.rs)
@@ -59,19 +66,6 @@ The number is the weight in X's code. In brackets, the same weight divided by th
 - EnableCrossPlatformServedIds: added at false (home-mixer/params/param.rs)
 - EnableCrossAccountSeenFilter: added at false (home-mixer/params/param.rs)
 - FutureTime5mWeight: added at 0.0 (vm-ranker/params.rs)
-
-### 2026-12-15 02:14 UTC, commit 613091db
-- ShadowTrafficPhoenixClusterRates: changed from vec![ "Experiment12Fou:0.3".to_string(), "Experiment18Fou:0… to vec![ "Experiment12Fou:0.3".to_string(), "Experiment18Fou:0… (home-mixer/params/param.rs)
-- QuoteWeight: changed from 5.0 to 7.0 (home-mixer/params/param.rs)
-- PostVideoWeight: changed from 0.0 to 25.0 (home-mixer/params/param.rs)
-- NotInterestedWeight: changed from -55.72 to -61.8 (home-mixer/params/param.rs)
-- RescoreCachedPostsAlways: added at false (home-mixer/params/param.rs)
-- EnablePostHeadsCard: added at false (home-mixer/params/param.rs)
-- EnableExactPostHeads: added at false (home-mixer/params/param.rs)
-- PhoenixAuthorCountsClusters: added at vec!["Experiment12Fou".to_string(), "Experiment5Fou".to_str… (home-mixer/params/param.rs)
-- EnableAdsBrandSafetySfaScore: added at false (home-mixer/params/param.rs)
-- MaxSeqLengthScoring: changed from 1024 to 2048 (home-mixer/params/param.rs)
-- and 5 more in this release
 
 ## Labels that limit a post (under-the-hood/strato/lib/underTheHoodLabels.strato)
 

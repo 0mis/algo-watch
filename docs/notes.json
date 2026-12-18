@@ -1,5 +1,221 @@
 [
   {
+    "id": "2026-12-18-future-time-underexplored-posts-reused-video",
+    "date": "2026-12-18",
+    "title": "Dec 17 and 18: X raises weights for predicted future time and underexplored posts",
+    "body": [
+      "Read on 18 Dec 2026 at commits 309040d8 (17 Dec) and 706805eb (18 Dec, the newest). The published ranking defaults were last copied from production on 17 Dec 2026 at 16:00 UTC.",
+      "Two ranking weights increased. X also extended video quality checks to reused media and added five reasons for spam labels. The published code does not reveal every experiment setting or the trained model's weights."
+    ],
+    "points": [
+      "A five-minute prediction gains weight (309040d8). FutureTime5mWeight in vm-ranker/params.rs went from 0.0 to 0.000225.",
+      "The prediction can raise or lower a score (706805eb). In home-mixer/scorers/phoenix_scorer.rs, home_future_time_5m_secs multiplies prediction number 4 by 300.0. In xai-value-model/scoring.rs, the ranker subtracts the average of the available finite predictions before applying the weight. A prediction 60 seconds above average adds 0.0135 before later adjustments. A prediction 60 seconds below average subtracts 0.0135.",
+      "What the five minutes measure remains unclear (706805eb). In phoenix/crates/serving/xai-recsys-proto/proto/recsys.proto, prediction number 4 is still named BRIDGE_PROBABILITY. In home-mixer/side_effects/teacher_score_side_effect.rs, that name maps to home_future_time_5m_secs. These files do not establish that the prediction measures five minutes spent on one post.",
+      "The fallback calculation differs (706805eb). In vm-ranker/scoring/value_model.rs, the ranker calculates relative future time when its weight is nonzero. The separate calculation in home-mixer/scorers/value_model.rs still sets future_time_5m to 0.0. In xai-value-model/scoring.rs, an existing saved weighted score can also be reused.",
+      "Underexplored posts receive more weight (706805eb). PostUnexploredWeight went from 0.015 to 0.02 in both home-mixer/params/param.rs and vm-ranker/params.rs. That is a 33.3% increase in this weight. PostUnexploredIncludeOutOfNetwork stays true in vm-ranker/params.rs. The calculation in xai-value-model/scoring.rs multiplies the predicted underexploration score by the weight.",
+      "How the training code defines underexplored (706805eb). In phoenix/xrex/data/recsys/recsys_batch.py, compute_post_unexplored_labels checks for posts with no reply parent and fewer views than a target that rises with age. EXPLORATION_REACH_TARGET_FRACTION stays 0.03, EXPLORATION_WINDOW_HOURS stays 24.0 and EXPLORATION_HALF_LIFE_HOURS stays 8.0. At 24 hours the target reaches 3% of the author's follower count. The formula predates this weight change.",
+      "The separate new-post lift keeps its limits (706805eb). In home-mixer/params/param.rs, ColdStartFollowerCap stays 50000, ColdStartImpressionThreshold stays 200 and ColdStartMaxPostAgeSecs stays 7200. In home-mixer/scorers/author_cold_start.rs, this check uses Home views and excludes replies and reposts.",
+      "Reused video can inherit quality flags (706805eb). In home-mixer/scorers/vm_ranker.rs, post_labels previously looked up the post or the original behind a repost. It now also looks up the source posts of reused media. The lookup takes up to 200 distinct post IDs in score order, including those media sources. EngagementLabelsMaxCandidates stays 200 in home-mixer/params/param.rs.",
+      "Three flags carry over from the media source (706805eb). In home-mixer/scorers/vm_ranker_engagement_labels.rs, with_video_quality_of combines VIDEO_HAS_THIRD_PARTY_WATERMARK, VIDEO_STATIC_OR_NEAR_STATIC and VIDEO_NOT_HIGH_RES with the post's own flags. This operation leaves the source's engagement-bait and negative-sentiment flags behind. No direct score deduction for the three video flags was found in vm-ranker/scoring/value_model.rs or xai-value-model/scoring.rs.",
+      "Spam labels can carry a specific reason (309040d8). In abuse-enforcement-service/types/src/action_control.rs, SpamHighRecall and PostSpamHighRecall gain an optional LabelPolicy. The five choices are PlatformManipulation, QuoteSpam, ReplyMentionSpam, RetweetSpam and LinkSpam. QuoteSpam maps to PlatformManipulation in the safety label. These definitions do not specify what triggers each reason.",
+      "A matching spam label no longer always skips an action (309040d8). In abuse-enforcement-service/service-lib/src/post_labels.rs, drop_carried skips an existing post label only when the new action has no policy and the existing label lasts long enough. In abuse-enforcement-service/service-lib/src/backfill.rs, a matching label name alone no longer counts as a completed SpamHighRecall action carrying a policy.",
+      "One hidden-video screen covers fewer post IDs (706805eb). GENERAL_OVERLAY_VIDEO_ROLLOUT_PCT in grox/flows/ptos/constants.py went from 5 to 1. In grox/flows/ptos/task_safety_ptos_special_video_filter.py, the check uses the remainder after dividing the post ID by 100. Other eligible videos can still enter the existing special-video screen.",
+      "Hidden-video checks distinguish scene cuts from concealed images (706805eb). In grox/libs/video_tools/general_overlay.py, a hard scene cut now prevents the whole-video check from producing comparison images. Shorter sections can still be checked. In grox/core/lm/convo.py, the instructions explain how ordinary movement and cuts can produce ghost images.",
+      "A new way to rank replies is available (706805eb). Phoenix adds cross_set_ple in phoenix/xrex/models/recsys_reply_arch.py. It combines the original discussion post, candidate replies and viewer history. In phoenix/xrex/models/recsys_reply_two_tower_v2_model.py, the new arch_mode setting defaults to \"two_tower\". The new use_extra_reply_features and use_rich_reply_history_features settings default to False.",
+      "Ranking requests gain three viewer-session fields (309040d8). In home-mixer/util/phoenix_request.rs, build_client_context now sends curr_session_time, curr_session_depth and prev_session_gap when available. The code does not assign a separate ranking weight to these fields.",
+      "The ranker receives more information about each post (309040d8). In home-mixer/scorers/vm_ranker_debias_payload.rs, candidate_payload now sends has_media when viewer adjustment inputs are enabled. The condition for sending view_count and author_followers_count changed from pacing to debias || pacing.",
+      "The SimClusters limit becomes adjustable (309040d8). In home-mixer/sources/simclusters_source.rs, the fixed MAX_RESULTS value of 800 was replaced by SimclustersMaxResults. The new setting in home-mixer/params/param.rs defaults to 800.",
+      "Ranking explanations can appear inside a post (309040d8). EnablePostHeadsSupplementaryFrame was added at false in home-mixer/params/param.rs. In home-mixer/util/heads_card.rs, add_cards can attach the explanation directly to the post. The previous add_rows function placed it in a separate row.",
+      "The repeat filter gains an exception (706805eb). CrossAccountSeenInNetworkExemption was added at \"none\" in home-mixer/params/param.rs. In home-mixer/filters/previously_seen_posts_filter.rs, \"all\" exempts all in-network posts from checks against other histories. The \"original_posts\" option exempts in-network posts without a repost ID. EnableCrossAccountSeenFilter stays false.",
+      "The video carousel gains a safety-label filter (706805eb). VideoCarouselExcludedSafetyLabels was added at vec![] in home-mixer/params/param.rs. In home-mixer/filters/video_carousel_filter.rs, videos with a listed label are excluded from carousel selection. The list is empty and EnableVideoCarousel stays false.",
+      "Restricted-post appeal notices change (309040d8). In visibility-filtering/rules/tweet_rules.rs, FOSNR_AUTHOR_VIOLATIONS drops the explicit list of 13 restricted actions at level 3 and the editing restriction at level 1. In visibility-filtering/treatment/thrift.rs, the author's notice still includes the reason and appeal information. Separate rules restricting visibility remain.",
+      "Safety labels move to a separate lookup (309040d8). In visibility-filtering/treatment/rpc.rs, FilterTweets stops returning the raw safety-label map. In visibility-filtering/hydration/sources/safety_labels.rs, the service reads labels from the dedicated label store. The previous local fallback to older labels was removed.",
+      "Search can report a more specific reason for a missing result (706805eb). In visibility-filtering/result_label.rs and visibility-filtering/treatment/rpc.rs, the diagnostic output can distinguish spam, safe_search, takedown and other reasons. Previously it reported a generic drop. The Home and Search rule lists in visibility-filtering/rules/levels.rs are unchanged across these two releases."
+    ],
+    "sources": [
+      {
+        "label": "params.rs",
+        "path": "vm-ranker/params.rs",
+        "sha": "309040d8"
+      },
+      {
+        "label": "params.rs",
+        "path": "vm-ranker/params.rs",
+        "sha": "706805eb"
+      },
+      {
+        "label": "param.rs",
+        "path": "home-mixer/params/param.rs",
+        "sha": "309040d8"
+      },
+      {
+        "label": "param.rs",
+        "path": "home-mixer/params/param.rs",
+        "sha": "706805eb"
+      },
+      {
+        "label": "phoenix_scorer.rs",
+        "path": "home-mixer/scorers/phoenix_scorer.rs",
+        "sha": "706805eb"
+      },
+      {
+        "label": "scoring.rs",
+        "path": "xai-value-model/scoring.rs",
+        "sha": "706805eb"
+      },
+      {
+        "label": "recsys.proto",
+        "path": "phoenix/crates/serving/xai-recsys-proto/proto/recsys.proto",
+        "sha": "706805eb"
+      },
+      {
+        "label": "teacher_score_side_effect.rs",
+        "path": "home-mixer/side_effects/teacher_score_side_effect.rs",
+        "sha": "706805eb"
+      },
+      {
+        "label": "value_model.rs",
+        "path": "vm-ranker/scoring/value_model.rs",
+        "sha": "706805eb"
+      },
+      {
+        "label": "value_model.rs",
+        "path": "home-mixer/scorers/value_model.rs",
+        "sha": "706805eb"
+      },
+      {
+        "label": "recsys_batch.py",
+        "path": "phoenix/xrex/data/recsys/recsys_batch.py",
+        "sha": "706805eb"
+      },
+      {
+        "label": "author_cold_start.rs",
+        "path": "home-mixer/scorers/author_cold_start.rs",
+        "sha": "706805eb"
+      },
+      {
+        "label": "vm_ranker.rs",
+        "path": "home-mixer/scorers/vm_ranker.rs",
+        "sha": "706805eb"
+      },
+      {
+        "label": "vm_ranker_engagement_labels.rs",
+        "path": "home-mixer/scorers/vm_ranker_engagement_labels.rs",
+        "sha": "706805eb"
+      },
+      {
+        "label": "action_control.rs",
+        "path": "abuse-enforcement-service/types/src/action_control.rs",
+        "sha": "309040d8"
+      },
+      {
+        "label": "post_labels.rs",
+        "path": "abuse-enforcement-service/service-lib/src/post_labels.rs",
+        "sha": "309040d8"
+      },
+      {
+        "label": "backfill.rs",
+        "path": "abuse-enforcement-service/service-lib/src/backfill.rs",
+        "sha": "309040d8"
+      },
+      {
+        "label": "constants.py",
+        "path": "grox/flows/ptos/constants.py",
+        "sha": "706805eb"
+      },
+      {
+        "label": "task_safety_ptos_special_video_filter.py",
+        "path": "grox/flows/ptos/task_safety_ptos_special_video_filter.py",
+        "sha": "706805eb"
+      },
+      {
+        "label": "general_overlay.py",
+        "path": "grox/libs/video_tools/general_overlay.py",
+        "sha": "706805eb"
+      },
+      {
+        "label": "convo.py",
+        "path": "grox/core/lm/convo.py",
+        "sha": "706805eb"
+      },
+      {
+        "label": "recsys_reply_arch.py",
+        "path": "phoenix/xrex/models/recsys_reply_arch.py",
+        "sha": "706805eb"
+      },
+      {
+        "label": "recsys_reply_two_tower_v2_model.py",
+        "path": "phoenix/xrex/models/recsys_reply_two_tower_v2_model.py",
+        "sha": "706805eb"
+      },
+      {
+        "label": "phoenix_request.rs",
+        "path": "home-mixer/util/phoenix_request.rs",
+        "sha": "309040d8"
+      },
+      {
+        "label": "vm_ranker_debias_payload.rs",
+        "path": "home-mixer/scorers/vm_ranker_debias_payload.rs",
+        "sha": "309040d8"
+      },
+      {
+        "label": "simclusters_source.rs",
+        "path": "home-mixer/sources/simclusters_source.rs",
+        "sha": "309040d8"
+      },
+      {
+        "label": "heads_card.rs",
+        "path": "home-mixer/util/heads_card.rs",
+        "sha": "309040d8"
+      },
+      {
+        "label": "previously_seen_posts_filter.rs",
+        "path": "home-mixer/filters/previously_seen_posts_filter.rs",
+        "sha": "706805eb"
+      },
+      {
+        "label": "video_carousel_filter.rs",
+        "path": "home-mixer/filters/video_carousel_filter.rs",
+        "sha": "706805eb"
+      },
+      {
+        "label": "tweet_rules.rs",
+        "path": "visibility-filtering/rules/tweet_rules.rs",
+        "sha": "309040d8"
+      },
+      {
+        "label": "thrift.rs",
+        "path": "visibility-filtering/treatment/thrift.rs",
+        "sha": "309040d8"
+      },
+      {
+        "label": "rpc.rs",
+        "path": "visibility-filtering/treatment/rpc.rs",
+        "sha": "309040d8"
+      },
+      {
+        "label": "safety_labels.rs",
+        "path": "visibility-filtering/hydration/sources/safety_labels.rs",
+        "sha": "309040d8"
+      },
+      {
+        "label": "result_label.rs",
+        "path": "visibility-filtering/result_label.rs",
+        "sha": "706805eb"
+      },
+      {
+        "label": "rpc.rs",
+        "path": "visibility-filtering/treatment/rpc.rs",
+        "sha": "706805eb"
+      },
+      {
+        "label": "levels.rs",
+        "path": "visibility-filtering/rules/levels.rs",
+        "sha": "706805eb"
+      }
+    ]
+  },
+  {
     "id": "2026-12-16-video-quality-flags-search-filters-future-time",
     "date": "2026-12-16",
     "title": "Dec 16: X adds video quality flags, Search filters and a five-minute prediction",

@@ -97,6 +97,13 @@ X's own words for what each one does.
 
 ## Notes from reading the code, newest first
 
+### 2026-12-18: Dec 17 and 18: X raises weights for predicted future time and underexplored posts
+Read on 18 Dec 2026 at commits 309040d8 (17 Dec) and 706805eb (18 Dec, the newest). The published ranking defaults were last copied from production on 17 Dec 2026 at 16:00 UTC. Two ranking weights increased. X also extended video quality checks to reused media and added five reasons for spam labels. The published code does not reveal every experiment setting or the trained model's weights.
+- A five-minute prediction gains weight (309040d8). FutureTime5mWeight in vm-ranker/params.rs went from 0.0 to 0.000225.
+- The prediction can raise or lower a score (706805eb). In home-mixer/scorers/phoenix_scorer.rs, home_future_time_5m_secs multiplies prediction number 4 by 300.0. In xai-value-model/scoring.rs, the ranker subtracts the average of the available finite predictions before applying the weight. A prediction 60 seconds above…
+- What the five minutes measure remains unclear (706805eb). In phoenix/crates/serving/xai-recsys-proto/proto/recsys.proto, prediction number 4 is still named BRIDGE_PROBABILITY. In home-mixer/side_effects/teacher_score_side_effect.rs, that name maps to home_future_time_5m_secs. These files do not establish that the pred…
+- (20 more points in the note)
+
 ### 2026-12-16: Dec 16: X adds video quality flags, Search filters and a five-minute prediction
 Read on 16 Dec 2026 at commit 716b6831. The published ranking defaults were last copied from production on 15 Dec 2026 at 16:00 UTC. No existing engagement weight changed. The trained model and individual experiment settings are not fully published.
 - Three video quality flags now reach the ranker (716b6831). home-mixer/scorers/vm_ranker_engagement_labels.rs reads VIDEO_HAS_THIRD_PARTY_WATERMARK, VIDEO_STATIC_OR_NEAR_STATIC and VIDEO_NOT_HIGH_RES. home-mixer/scorers/vm_ranker_debias_payload.rs sends each flag separately.
@@ -116,14 +123,8 @@ Read on 11 Dec 2026 at commit 0045f531 (11 Dec, the newest). Each point names it
 - Option to rescore cached posts on refresh, off by default (0045f531). In home-mixer/params/param.rs, RescoreCachedPostsOnExplicitRefresh (rust_home_mixer_rescore_cached_posts_on_explicit_refresh) was added at false (not present before). The value X runs with in production is not published. When enabled on a pull-to-re…
 - Media ownership fields added to Grox data loaders (0045f531). In grox/core/data_loaders/data_types.py and grox/core/data_loaders/post_mapper.py, Image and Video records now carry an optional ownershipInfo field with a userId and a tweetId. No ranking, filtering, or labelling rule in this commit reads ownershipInfo. Wh…
 
-### 2026-12-10: Saves are predicted but carry no weight in the ranker's score
-Read on 10 Dec 2026 at commit 26cc4357, the newest. Each point names its file. The weights below are the defaults mirrored in the published params file (its header says it was last synced on 9 Dec 2026). The values X runs with in production, and the trained model's own weights, are not published, so this says what the code does, not how a post will do.
-- The score is a weighted sum of predicted actions (vm-ranker/scoring/value_model.rs, weights_from_params). Its terms are likes, replies, reposts, photo expands, video opens, clicks, link opens, profile clicks, video quality views, shares (also by DM and by copied link), dwell, quotes, clicks and video views on a quoted…
-- The predictions the value model reads (head_predictions in value_model.rs) include no bookmark prediction either; the word does not appear in that file.
-- Bookmarks are predicted elsewhere. The user-debias step (vm-ranker/scoring/debias.rs) lists "bookmark" among its default heads, next to fav, reply, quote, retweet, dwelled, not_dwelled, vqv, photo_expand, click, profile_click, share, open_link and video_open. With no bookmark term in the weighted sum, that prediction…
-- (2 more points in the note)
-
 Older notes, by title:
+- 2026-12-10: Saves are predicted but carry no weight in the ranker's score
 - 2026-12-10: Dec 9 and 10: posts that repeat a post or its media are dropped; suggestive filter off
 - 2026-12-08: Reading time runs to 120 seconds; text length is a model input; weights are not counts
 - 2026-12-08: Dec 8: suggestive-content filter switched on; a critic rerank stage added, off

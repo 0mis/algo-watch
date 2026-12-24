@@ -2,7 +2,7 @@
 
 What the ranking code X publishes at github.com/xai-org/x-algorithm says right now. A script made this page from that code and from notes that each name their source file. It is something to read and check, not a set of instructions.
 
-Newest release read: 7e15606a (2026-12-23 01:34 UTC). Settings last synced from X's production: 2026-12-22 16:00 UTC. Releases read since 2026-08-13: 81.
+Newest release read: 303c941a (2026-12-24 08:15 UTC). Settings last synced from X's production: 2026-12-23 16:00 UTC. Releases read since 2026-08-13: 82.
 
 ## What each action is worth in the ranker (vm-ranker/params.rs)
 
@@ -47,6 +47,10 @@ The number is the weight in X's code. In brackets, the same weight divided by th
 
 ## The newest releases that changed a setting
 
+### 2026-12-24 08:15 UTC, commit 303c941a
+- ShadowTrafficPhoenixClusterAggregationTypes: changed from vec![ "Experiment16Fou:DENSE_WITH_LONG_DWELL_HOME_EXCURSION… to vec![ "Experiment16Fou:DENSE_WITH_LONG_DWELL_HOME_EXCURSION… (home-mixer/params/param.rs)
+- RescoreCachedPostsAfterDontLike: added at false (home-mixer/params/param.rs)
+
 ### 2026-12-23 01:34 UTC, commit 7e15606a
 - ShadowTrafficPhoenixClusterRates: changed from vec![ "Experiment12Fou:0.3".to_string(), "Experiment18Fou:0… to vec![ "Experiment12Fou:0.3".to_string(), "Experiment18Fou:0… (home-mixer/params/param.rs)
 - ShadowTrafficPhoenixClusterAggregationTypes: changed from vec!["Experiment16Fou:DENSE_WITH_LONG_DWELL_HOME_EXCURSION"… to vec![ "Experiment16Fou:DENSE_WITH_LONG_DWELL_HOME_EXCURSION… (home-mixer/params/param.rs)
@@ -66,13 +70,6 @@ The number is the weight in X's code. In brackets, the same weight divided by th
 - VideoCarouselExcludedSafetyLabels: added at vec![] (home-mixer/params/param.rs)
 - CrossAccountSeenInNetworkExemption: added at "none" (home-mixer/params/param.rs)
 - PostUnexploredWeight: changed from 0.015 to 0.02 (vm-ranker/params.rs)
-
-### 2026-12-17 18:05 UTC, commit 309040d8
-- EnablePostHeadsSupplementaryFrame: added at false (home-mixer/params/param.rs)
-- SimclustersMaxResults: added at 800 (home-mixer/params/param.rs)
-- TeacherActionIndices: changed from vec![1, 4, 5, 6, 11, 12, 13, 14, 16, 17, 21, 23, 25, 29, 30… to vec![1, 4, 5, 6, 11, 12, 13, 14, 16, 17, 21, 23, 25, 29, 30… (home-mixer/params/param.rs)
-- TeacherContinuousIndices: added at vec![0, 1, 2, 3, 4] (home-mixer/params/param.rs)
-- FutureTime5mWeight: changed from 0.0 to 0.000225 (vm-ranker/params.rs)
 
 ## Labels that limit a post (under-the-hood/strato/lib/underTheHoodLabels.strato)
 
